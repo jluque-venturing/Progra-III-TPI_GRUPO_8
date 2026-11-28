@@ -18,6 +18,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnIngresar_Click(object sender, EventArgs e)
         {
+            lblMensaje.Text = string.Empty;
+
             if (!Page.IsValid)
                 return;
 
@@ -28,12 +30,14 @@ namespace TPINT_GRUPO_8_PR3
             if (estado == 2)
             {
                 lblMensaje.Text = "El usuario está dado de baja";
+                txtContrasena.Text = string.Empty;
                 return;
             }
 
             if (estado != 1 || u == null)
             {
                 lblMensaje.Text = "Usuario o contraseña incorrectos";
+                txtContrasena.Text = string.Empty;
                 return;
             }
 

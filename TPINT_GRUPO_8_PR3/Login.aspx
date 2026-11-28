@@ -28,7 +28,7 @@
             </tr>
             <tr>
                 <td colspan="2">
-                    <asp:Button ID="btnIngresar" runat="server" Text="Ingresar" OnClick="btnIngresar_Click" />
+                    <asp:Button ID="btnIngresar" runat="server" Text="Ingresar" OnClick="btnIngresar_Click" CausesValidation="True"/>
                 </td>
             </tr>
             <tr>
