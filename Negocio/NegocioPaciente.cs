@@ -46,5 +46,12 @@ namespace Negocio
             p.setIdPaciente(dao.generarIdPaciente());
             return dao.agregarPaciente(p) == 1;
         }
+
+        public bool modificarPaciente(Paciente p)
+        {
+            DaoPaciente dao = new DaoPaciente();
+
+            return dao.modificarPaciente(p) == 1;
+        }
     }
 }

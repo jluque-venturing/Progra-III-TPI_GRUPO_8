@@ -169,6 +169,174 @@ namespace TPINT_GRUPO_8_PR3
             txtDni.Enabled = false;
         }
 
+        protected void gvPacientes_RowEditing(object sender, GridViewEditEventArgs e)
+        {
+            gvPacientes.EditIndex = e.NewEditIndex;
+            CargarPacientes(txtBuscar.Text.Trim());
+        }
+
+        protected void gvPacientes_RowDataBound(object sender, GridViewRowEventArgs e)
+        {
+            if (e.Row.RowType == DataControlRowType.DataRow && (e.Row.RowState & DataControlRowState.Edit) == DataControlRowState.Edit)
+            {
+                DropDownList ddlProvinciaEditar = (DropDownList)e.Row.FindControl("ddlProvinciaEditar");
+                DropDownList ddlLocalidadEditar = (DropDownList)e.Row.FindControl("ddlLocalidadEditar");
+
+                string provinciaActual = Convert.ToString(DataBinder.Eval(e.Row.DataItem, "Provincia"));
+                string localidadActual = Convert.ToString(DataBinder.Eval(e.Row.DataItem, "Localidad"));
+
+                ddlProvinciaEditar.DataSource = negocio.getTablaProvincias();
+                ddlProvinciaEditar.DataTextField = "Nombre";
+                ddlProvinciaEditar.DataValueField = "IdProvincia";
+                ddlProvinciaEditar.DataBind();
+
+                ddlProvinciaEditar.Items.Insert(0, new ListItem("Seleccione una provincia...", ""));
+
+                ListItem provincia = ddlProvinciaEditar.Items.FindByText(provinciaActual);
+
+                if (provincia != null)
+                {
+                    provincia.Selected = true;
+                }
+
+                cargarLocalidadesEdicion(ddlLocalidadEditar, ddlProvinciaEditar.SelectedValue, localidadActual);
+
+                    
+            }
+        }
+        private void cargarLocalidadesEdicion(DropDownList ddlLocalidad, string idProvincia, string localidadActual)
+        {
+            ddlLocalidad.Items.Clear();
+
+            if (!string.IsNullOrEmpty(idProvincia))
+            {
+
+                ddlLocalidad.DataSource = negocio.getTablaLocalidades(idProvincia);
+                ddlLocalidad.DataTextField = "Nombre";
+                ddlLocalidad.DataValueField = "idLocalidad";
+                ddlLocalidad.DataBind();
+            }
+
+            ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad", ""));
+            ListItem localidad = ddlLocalidad.Items.FindByText(localidadActual);
+
+            if (localidad != null)
+            {
+                localidad.Selected = true;
+            }
+
+        }
+
+
+        protected void ddlProvinciaEditar_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            DropDownList ddlProvinciaEditar = (DropDownList)sender;
+
+            GridViewRow fila = (GridViewRow)ddlProvinciaEditar.NamingContainer;
+
+            DropDownList ddlLocalidadEditar = (DropDownList)fila.FindControl("ddlLocalidadEditar");
+
+            cargarLocalidadesEdicion(ddlLocalidadEditar, ddlLocalidadEditar.SelectedValue, "");
+
+            gvPacientes.EditIndex = fila.RowIndex;
+        }
+
+        protected void gvPacientes_RowCancelingEdit(object sender, GridViewCancelEditEventArgs e)
+        {
+            gvPacientes.EditIndex = -1;
+            CargarPacientes(txtBuscar.Text.Trim());
+        }
+
+        protected void gvPacientes_RowUpdating(object sender, GridViewUpdateEventArgs e)
+        {
+            GridViewRow fila = gvPacientes.Rows[e.RowIndex];
+
+            Paciente p = new Paciente();
+
+            Label lblDni = (Label)fila.FindControl("lblDniEditar");
+            p.setDni(lblDni.Text);
+
+            TextBox txtNombre = (TextBox)fila.FindControl("txtNombreEditar");
+            p.setNombre(txtNombre.Text.Trim());
+
+            TextBox txtApellido = (TextBox)fila.FindControl("txtApellidoEditar");
+            p.setApellido(txtApellido.Text.Trim());
+
+            DropDownList ddlSexo = (DropDownList)fila.FindControl("ddlSexoEditar");
+            p.setSexo(ddlSexo.SelectedValue);
+
+            TextBox txtNacionalidad = (TextBox)fila.FindControl("txtNacionalidadEditar");
+            p.setNacionalidad(txtNacionalidad.Text.Trim());
+
+            TextBox txtFechaNacimiento = (TextBox)fila.FindControl("txtFechaNacimientoEditar");
+            p.setFechaNacimiento(DateTime.Parse(txtFechaNacimiento.Text));
+
+            TextBox txtDireccion = (TextBox)fila.FindControl("txtDireccionEditar");
+            p.setDireccion(txtDireccion.Text.Trim());
+
+            TextBox txtEmail = (TextBox)fila.FindControl("txtEmailEditar");
+            p.setEmail(txtEmail.Text.Trim());
+
+            TextBox txtTelefono = (TextBox)fila.FindControl("txtTelefonoEditar");
+            p.setTelefono(txtTelefono.Text.Trim());
+
+            DropDownList ddlProvinciaEditar = (DropDownList)fila.FindControl("ddlProvinciaEditar");
+            DropDownList ddlLocalidadEditar = (DropDownList)fila.FindControl("ddlLocalidadEditar");
+
+            string idLocalidad = ddlLocalidadEditar.SelectedValue;
+
+            if (string.IsNullOrEmpty(idLocalidad))
+            {
+                lblMensaje.Text = "Debe seleccionar una localidad";
+                 return;
+            }
+
+            p.setIdLocalidad(idLocalidad);
+
+            if (negocio.modificarPaciente(p))
+            {
+
+                lblMensaje.Text = "Se modificó correctamente el paciente";
+            }
+
+            else
+            {
+                lblMensaje.Text = "No se pudo modificar el paciente";
+            }
+
+            gvPacientes.EditIndex = -1;
+
+            CargarPacientes(txtBuscar.Text.Trim());
+        }
+
+        private string ObtenerIdLocalidad(string nombreProvincia, string nombreLocalidad)
+        {
+            DataTable tablaProvincias = negocio.getTablaProvincias();
+
+            foreach (DataRow provincia in tablaProvincias.Rows)
+            {
+                if (Convert.ToString(provincia["Nombre"]).Trim() == nombreProvincia.Trim())
+                
+                {
+                    string idProvincia = Convert.ToString(provincia["IdProvincia"]);
+
+                    DataTable tablaLocalidades = negocio.getTablaLocalidades(idProvincia);
+
+                    foreach(DataRow localidad in tablaLocalidades.Rows)
+                    {
+                        if (Convert.ToString(localidad["Nombre"]).Trim() == nombreLocalidad.Trim())
+                        {
+                            return Convert.ToString(localidad["IdLocalidad"]);
+
+                        }
+
+                    }
+                }
+            }
+                return "";
+        }
+
+
         private void SeleccionarPorTexto(DropDownList ddl, string texto)
         {
             ddl.ClearSelection();

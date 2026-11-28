@@ -88,9 +88,30 @@ namespace Datos
             return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarPaciente");
         }
 
+        public int modificarPaciente(Paciente p)
+        {
+            SqlCommand comando =new SqlCommand();
+            armarParametrosModificar(ref comando, p);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarPaciente");
+        }
+
         private void armarParametrosAgregar(ref SqlCommand comando, Paciente p)
         {
             comando.Parameters.Add("@IdPaciente", SqlDbType.Char, 8).Value = p.getIdPaciente();
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = p.getDni();
+            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = p.getNombre();
+            comando.Parameters.Add("@Apellido", SqlDbType.VarChar, 50).Value = p.getApellido();
+            comando.Parameters.Add("@Sexo", SqlDbType.Char, 1).Value = p.getSexo();
+            comando.Parameters.Add("@Nacionalidad", SqlDbType.VarChar, 50).Value = p.getNacionalidad();
+            comando.Parameters.Add("@FechaNacimiento", SqlDbType.Date).Value = p.getFechaNacimiento();
+            comando.Parameters.Add("@Direccion", SqlDbType.VarChar, 100).Value = p.getDireccion();
+            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = p.getEmail();
+            comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 20).Value = p.getTelefono();
+            comando.Parameters.Add("@IdLocalidad", SqlDbType.Char, 8).Value = p.getIdLocalidad();
+        }
+
+        private void armarParametrosModificar (ref SqlCommand comando, Paciente p)
+        {
             comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = p.getDni();
             comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = p.getNombre();
             comando.Parameters.Add("@Apellido", SqlDbType.VarChar, 50).Value = p.getApellido();

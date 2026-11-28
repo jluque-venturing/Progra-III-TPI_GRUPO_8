@@ -26,7 +26,8 @@
                             ControlToValidate="txtDni"
                             ErrorMessage="El DNI es obligatorio."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente"/>
                         <asp:RegularExpressionValidator
                             ID="revDni"
                             runat="server"
@@ -34,7 +35,8 @@
                             ValidationExpression="^\d+$"
                             ErrorMessage="El DNI debe contener solamente números."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -49,7 +51,8 @@
                             ControlToValidate="txtNombre"
                             ErrorMessage="El nombre es obligatorio."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -64,7 +67,8 @@
                             ControlToValidate="txtApellido"
                             ErrorMessage="El apellido es obligatorio."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic" 
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -84,7 +88,8 @@
                             InitialValue=""
                             ErrorMessage="Debe seleccionar un sexo."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -99,7 +104,8 @@
                             ControlToValidate="txtNacionalidad"
                             ErrorMessage="La nacionalidad es obligatoria."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -114,7 +120,8 @@
                             ControlToValidate="txtFechaNacimiento"
                             ErrorMessage="La fecha de nacimiento es obligatoria."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic" 
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -129,7 +136,8 @@
                             ControlToValidate="txtDireccion"
                             ErrorMessage="La dirección es obligatoria."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic" 
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -144,7 +152,8 @@
                             ControlToValidate="txtEmail"
                             ErrorMessage="El email es obligatorio."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic" 
+                            ValidationGroup="AgregarPaciente"/>
                         <asp:RegularExpressionValidator
                             ID="revEmail"
                             runat="server"
@@ -152,7 +161,8 @@
                             ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$"
                             ErrorMessage="Ingrese un email con formato válido."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente" />
                     </td>
                 </tr>
                 <tr>
@@ -167,7 +177,8 @@
                             ControlToValidate="txtTelefono"
                             ErrorMessage="El teléfono es obligatorio."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic"
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -186,7 +197,8 @@
                             InitialValue=""
                             ErrorMessage="Debe seleccionar una provincia."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic" 
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
                 <tr>
@@ -204,7 +216,8 @@
                             InitialValue=""
                             ErrorMessage="Debe seleccionar una localidad."
                             ForeColor="Red"
-                            Display="Dynamic" />
+                            Display="Dynamic" 
+                            ValidationGroup="AgregarPaciente"/>
                     </td>
                 </tr>
             </table>
@@ -216,7 +229,8 @@
                 runat="server"
                 Text="Guardar"
                 CausesValidation="True"
-                OnClick="btnGuardar_Click" />
+                OnClick="btnGuardar_Click" 
+                ValidationGroup="AgregarPaciente"/>
 
             <asp:Button ID="btnLimpiar" runat="server" Text="Limpiar" />
 
@@ -259,81 +273,122 @@
             <h3>Listado de pacientes</h3>
 
             <asp:GridView
-                ID="gvPacientes"
-                runat="server"
-                AutoGenerateColumns="False"
-                ShowHeaderWhenEmpty="True"
-                EmptyDataText="No hay pacientes registrados."
-                AllowPaging="True"
-                PageSize="10"
-                OnPageIndexChanging="gvPacientes_PageIndexChanging"
-                OnSelectedIndexChanged="gvPacientes_SelectedIndexChanged">
+            ID="gvPacientes"
+            runat="server"
+            AutoGenerateColumns="False"
+            AutoGenerateEditButton="False"
+            ShowHeaderWhenEmpty="True"
+            EmptyDataText="No hay pacientes registrados."
+            AllowPaging="True"
+            PageSize="10"
+            OnPageIndexChanging="gvPacientes_PageIndexChanging"
+            OnSelectedIndexChanged="gvPacientes_SelectedIndexChanged"
+            OnRowEditing="gvPacientes_RowEditing"
+            OnRowCancelingEdit="gvPacientes_RowCancelingEdit"
+            OnRowUpdating="gvPacientes_RowUpdating"
+            OnRowDataBound="gvPacientes_RowDataBound">
                 <Columns>
-                    <asp:CommandField ShowSelectButton="True" SelectText="Seleccionar" />
+                    <asp:CommandField ShowSelectButton="True" SelectText="Seleccionar" ShowEditButton="true" CausesValidation="False"/>
                     <asp:TemplateField HeaderText="DNI">
                         <ItemTemplate>
                             <asp:Label ID="lblDni" runat="server" Text='<%# Bind("Dni") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:Label ID="lblDniEditar" runat="server" Text='<%# Bind("Dni") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Nombre">
                         <ItemTemplate>
                             <asp:Label ID="lblNombre" runat="server" Text='<%# Bind("Nombre") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtNombreEditar" runat="server" Text='<%# Bind("Nombre") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Apellido">
                         <ItemTemplate>
                             <asp:Label ID="lblApellido" runat="server" Text='<%# Bind("Apellido") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtApellidoEditar" runat="server" Text='<%# Bind("Apellido") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Sexo">
                         <ItemTemplate>
                             <asp:Label ID="lblSexo" runat="server" Text='<%# Bind("Sexo") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:DropDownList ID="ddlSexoEditar" runat="server" SelectedValue='<%# Bind("Sexo") %>'>
+                                <asp:ListItem Text="Masculino" Value="M" />
+                                <asp:ListItem Text="Femenino" Value="F" />
+                                </asp:DropDownList>
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Nacionalidad">
                         <ItemTemplate>
                             <asp:Label ID="lblNacionalidad" runat="server" Text='<%# Bind("Nacionalidad") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtNacionalidadEditar" runat="Server" Text='<%# Bind("Nacionalidad") %>'/>
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Fecha de nacimiento">
                         <ItemTemplate>
                             <asp:Label ID="lblFechaNacimiento" runat="server" Text='<%# Bind("FechaNacimiento", "{0:dd/MM/yyyy}") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtFechaNacimientoEditar" runat="server" TextMode="Date" Text='<%# Bind("FechaNacimiento", "{0:yyyy-MM-dd}") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Dirección">
                         <ItemTemplate>
                             <asp:Label ID="lblDireccion" runat="server" Text='<%# Bind("Direccion") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtDireccionEditar" runat="server" Text='<%# Bind("Direccion") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Email">
                         <ItemTemplate>
                             <asp:Label ID="lblEmail" runat="server" Text='<%# Bind("Email") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtEmailEditar" runat="server" Text='<%# Bind("Email") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Teléfono">
                         <ItemTemplate>
                             <asp:Label ID="lblTelefono" runat="server" Text='<%# Bind("Telefono") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:TextBox ID="txtTelefonoEditar" runat="server" Text = '<%# Bind("Telefono") %>' />
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Localidad">
                         <ItemTemplate>
                             <asp:Label ID="lblLocalidad" runat="server" Text='<%# Bind("Localidad") %>' />
                         </ItemTemplate>
+                        <EditItemTemplate>
+                            <asp:DropDownList ID="ddlLocalidadEditar" runat="server" > </asp:DropDownList>
+                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Provincia">
                         <ItemTemplate>
                             <asp:Label ID="lblProvincia" runat="server" Text='<%# Bind("Provincia") %>' />
                         </ItemTemplate>
+                            <EditItemTemplate>
+                                <asp:DropDownList ID="ddlProvinciaEditar" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged"> </asp:DropDownList> />
+                            </EditItemTemplate>
                     </asp:TemplateField>
 
                 </Columns>
