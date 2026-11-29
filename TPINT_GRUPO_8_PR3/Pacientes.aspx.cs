@@ -125,6 +125,8 @@ namespace TPINT_GRUPO_8_PR3
             ddlProvincia.SelectedIndex = 0;
             ddlLocalidad.Items.Clear();
             ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
+
+            txtDni.Enabled = true;
         }
 
         protected void btnBuscar_Click(object sender, EventArgs e)
@@ -236,7 +238,7 @@ namespace TPINT_GRUPO_8_PR3
 
             DropDownList ddlLocalidadEditar = (DropDownList)fila.FindControl("ddlLocalidadEditar");
 
-            cargarLocalidadesEdicion(ddlLocalidadEditar, ddlLocalidadEditar.SelectedValue, "");
+            cargarLocalidadesEdicion(ddlLocalidadEditar, ddlProvinciaEditar.SelectedValue, "");
 
             gvPacientes.EditIndex = fila.RowIndex;
         }
@@ -297,6 +299,7 @@ namespace TPINT_GRUPO_8_PR3
             {
 
                 lblMensaje.Text = "Se modificó correctamente el paciente";
+                LimpiarControles();
             }
 
             else

@@ -387,7 +387,7 @@
                             <asp:Label ID="lblProvincia" runat="server" Text='<%# Bind("Provincia") %>' />
                         </ItemTemplate>
                             <EditItemTemplate>
-                                <asp:DropDownList ID="ddlProvinciaEditar" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged"> </asp:DropDownList> />
+                                <asp:DropDownList ID="ddlProvinciaEditar" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlProvinciaEditar_SelectedIndexChanged"> </asp:DropDownList> 
                             </EditItemTemplate>
                     </asp:TemplateField>
 
