@@ -94,6 +94,11 @@
                 </td>
                 <td class="auto-style19">
                     <asp:TextBox ID="txtLegajo" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvLegajo" runat="server" ControlToValidate="txtLegajo"
+                        ErrorMessage="El legajo es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
+                    <asp:RegularExpressionValidator ID="revLegajo" runat="server" ControlToValidate="txtLegajo"
+                        ValidationExpression="^\d+$" ErrorMessage="El legajo debe contener solamente números."
+                        ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -103,6 +108,11 @@
                 </td>
                 <td class="auto-style19">
                     <asp:TextBox ID="txtDNI" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvDni" runat="server" ControlToValidate="txtDNI"
+                        ErrorMessage="El DNI es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
+                    <asp:RegularExpressionValidator ID="revDni" runat="server" ControlToValidate="txtDNI"
+                        ValidationExpression="^\d+$" ErrorMessage="El DNI debe contener solamente números."
+                        ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -112,6 +122,8 @@
                 </td>
                 <td class="auto-style20">
                     <asp:TextBox ID="txtNombre" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvNombre" runat="server" ControlToValidate="txtNombre"
+                        ErrorMessage="El nombre es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style2"></td>
             </tr>
@@ -121,6 +133,8 @@
                 </td>
                 <td class="auto-style20">
                     <asp:TextBox ID="txtApellido" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvApellido" runat="server" ControlToValidate="txtApellido"
+                        ErrorMessage="El apellido es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style2"></td>
             </tr>
@@ -134,6 +148,8 @@
                         <asp:ListItem Text="Masculino" Value="M" />
                         <asp:ListItem Text="Femenino" Value="F" />
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvSexo" runat="server" ControlToValidate="ddlSexo" InitialValue=""
+                        ErrorMessage="Debe seleccionar un sexo." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -143,6 +159,8 @@
                 </td>
                 <td class="auto-style19">
                     <asp:TextBox ID="txtNacionalidad" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvNacionalidad" runat="server" ControlToValidate="txtNacionalidad"
+                        ErrorMessage="La nacionalidad es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -152,6 +170,8 @@
                 </td>
                 <td class="auto-style21">
                     <asp:TextBox ID="txtFechaNacimiento" runat="server" TextMode="Date"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvFechaNacimiento" runat="server" ControlToValidate="txtFechaNacimiento"
+                        ErrorMessage="La fecha de nacimiento es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style10"></td>
             </tr>
@@ -161,6 +181,8 @@
                 </td>
                 <td class="auto-style19">
                     <asp:TextBox ID="txtDireccion" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvDireccion" runat="server" ControlToValidate="txtDireccion"
+                        ErrorMessage="La dirección es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -169,9 +191,12 @@
                     <asp:Label ID="lblProvincia" runat="server" Text="Provincia"></asp:Label>
                 </td>
                 <td class="auto-style21">
-                    <asp:DropDownList ID="ddlProvincia" runat="server">
+                    <asp:DropDownList ID="ddlProvincia" runat="server" AutoPostBack="True"
+                        OnSelectedIndexChanged="ddlProvincia_SelectedIndexChanged">
                         <asp:ListItem Text="Seleccione una provincia..." Value="" />
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvProvincia" runat="server" ControlToValidate="ddlProvincia" InitialValue=""
+                        ErrorMessage="Debe seleccionar una provincia." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style10"></td>
             </tr>
@@ -183,6 +208,8 @@
                     <asp:DropDownList ID="ddlLocalidad" runat="server">
                         <asp:ListItem Text="Seleccione una localidad..." Value="" />
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvLocalidad" runat="server" ControlToValidate="ddlLocalidad" InitialValue=""
+                        ErrorMessage="Debe seleccionar una localidad." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -194,6 +221,11 @@
                 </td>
                 <td class="auto-style22">
                     <asp:TextBox ID="txtEmail" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvEmail" runat="server" ControlToValidate="txtEmail"
+                        ErrorMessage="El email es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
+                    <asp:RegularExpressionValidator ID="revEmail" runat="server" ControlToValidate="txtEmail"
+                        ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Ingrese un email con formato válido."
+                        ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style2"></td>
             </tr>
@@ -203,6 +235,8 @@
                 </td>
                 <td class="auto-style22">
                     <asp:TextBox ID="txtTelefono" runat="server"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvTelefono" runat="server" ControlToValidate="txtTelefono"
+                        ErrorMessage="El teléfono es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style2"></td>
             </tr>
@@ -211,9 +245,11 @@
                     <asp:Label ID="lblEspecialidad" runat="server" Text="Especialidad"></asp:Label>
                 </td>
                 <td class="auto-style22">
-                    <asp:DropDownList ID="ddlEspecialidad" runat="server">
+                    <asp:DropDownList ID="ddlEspecialidad" runat="server" AppendDataBoundItems="True">
                         <asp:ListItem Text="Seleccione una especialidad..." Value="" />
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvEspecialidad" runat="server" ControlToValidate="ddlEspecialidad" InitialValue=""
+                        ErrorMessage="Debe seleccionar una especialidad." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style2"></td>
             </tr>
@@ -310,6 +346,8 @@
                 </td>
                 <td>
                     <asp:TextBox ID="txtUsuario" runat="server" style="margin-left: 0px"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvUsuario" runat="server" ControlToValidate="txtUsuario"
+                        ErrorMessage="El usuario es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -319,6 +357,8 @@
                 </td>
                 <td>
                     <asp:TextBox ID="txtContraseña" runat="server" TextMode="Password"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvContraseña" runat="server" ControlToValidate="txtContraseña"
+                        ErrorMessage="La contraseña es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
             </tr>
@@ -334,7 +374,7 @@
             <tr>
                 <td class="auto-style26">&nbsp;</td>
                 <td class="auto-style24">
-                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar Médico" />
+                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar Médico" CausesValidation="True" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style24"></td>
             </tr>

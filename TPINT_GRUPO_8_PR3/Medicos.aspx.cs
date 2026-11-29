@@ -8,6 +8,8 @@ namespace TPINT_GRUPO_8_PR3
     public partial class Medicos : System.Web.UI.Page
     {
         private NegocioMedico negocio = new NegocioMedico();
+        // Las provincias y localidades están en NegocioPaciente; se reutilizan acá para no duplicarlas.
+        private NegocioPaciente negocioPaciente = new NegocioPaciente();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -30,6 +32,7 @@ namespace TPINT_GRUPO_8_PR3
             if (!IsPostBack)
             {
                 CargarEspecialidades();
+                CargarProvincias();
                 CargarMedicos("");
             }
         }
@@ -41,6 +44,36 @@ namespace TPINT_GRUPO_8_PR3
             ddlFiltrarEspecialidad.DataTextField = "Nombre";
             ddlFiltrarEspecialidad.DataValueField = "IdEspecialidad";
             ddlFiltrarEspecialidad.DataBind();
+
+            ddlEspecialidad.DataSource = negocioEspecialidad.getTabla();
+            ddlEspecialidad.DataTextField = "Nombre";
+            ddlEspecialidad.DataValueField = "IdEspecialidad";
+            ddlEspecialidad.DataBind();
+        }
+
+        private void CargarProvincias()
+        {
+            ddlProvincia.DataSource = negocioPaciente.getTablaProvincias();
+            ddlProvincia.DataTextField = "Nombre";
+            ddlProvincia.DataValueField = "IdProvincia";
+            ddlProvincia.DataBind();
+
+            ddlProvincia.Items.Insert(0, new ListItem("Seleccione una provincia...", ""));
+        }
+
+        protected void ddlProvincia_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ddlLocalidad.Items.Clear();
+
+            if (!string.IsNullOrEmpty(ddlProvincia.SelectedValue))
+            {
+                ddlLocalidad.DataSource = negocioPaciente.getTablaLocalidades(ddlProvincia.SelectedValue);
+                ddlLocalidad.DataTextField = "Nombre";
+                ddlLocalidad.DataValueField = "IdLocalidad";
+                ddlLocalidad.DataBind();
+            }
+
+            ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
         }
 
         private void CargarMedicos(string filtro)
