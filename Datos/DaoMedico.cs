@@ -148,7 +148,7 @@ namespace Datos
 
         private void ArmarParametrosHorarioAgregar (ref SqlCommand comando, string legajo, string dia, TimeSpan desde, TimeSpan hasta)
         {
-            comando.Parameters.AddWithValue("@IdMedioHorario", generarIdHorario()); 
+            comando.Parameters.AddWithValue("@IdMedicoHorario", generarIdHorario()); 
             comando.Parameters.AddWithValue("@Legajo", legajo);
             comando.Parameters.AddWithValue("@Dia", dia);
             comando.Parameters.AddWithValue("@HoraDesde", desde);
