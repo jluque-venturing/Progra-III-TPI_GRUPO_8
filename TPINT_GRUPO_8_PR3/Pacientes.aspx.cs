@@ -312,33 +312,6 @@ namespace TPINT_GRUPO_8_PR3
             CargarPacientes(txtBuscar.Text.Trim());
         }
 
-        private string ObtenerIdLocalidad(string nombreProvincia, string nombreLocalidad)
-        {
-            DataTable tablaProvincias = negocio.getTablaProvincias();
-
-            foreach (DataRow provincia in tablaProvincias.Rows)
-            {
-                if (Convert.ToString(provincia["Nombre"]).Trim() == nombreProvincia.Trim())
-                
-                {
-                    string idProvincia = Convert.ToString(provincia["IdProvincia"]);
-
-                    DataTable tablaLocalidades = negocio.getTablaLocalidades(idProvincia);
-
-                    foreach(DataRow localidad in tablaLocalidades.Rows)
-                    {
-                        if (Convert.ToString(localidad["Nombre"]).Trim() == nombreLocalidad.Trim())
-                        {
-                            return Convert.ToString(localidad["IdLocalidad"]);
-
-                        }
-
-                    }
-                }
-            }
-                return "";
-        }
-
 
         private void SeleccionarPorTexto(DropDownList ddl, string texto)
         {
