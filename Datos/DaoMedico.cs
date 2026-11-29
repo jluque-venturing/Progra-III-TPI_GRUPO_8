@@ -4,6 +4,7 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Data.SqlClient;
 
 namespace Datos
 {
@@ -136,5 +137,30 @@ namespace Datos
             return ds.existe(consulta);
         }
        
+        private string generarIdHorario()
+        {
+            string consulta = "SELECT ISNULL (MAX(CAST(SUBSTRING(IdMedicoHorario, 4, 5) AS INT)), 0) + 1 AS Siguiente FROM MedicoHorarios";
+            DataTable tabla = ds.ObtenerTabla("MedicoHorarios", consulta);
+            int siguiente = Convert.ToInt32(tabla.Rows[0]["Siguiente"]);
+            return "HOR" + siguiente.ToString("D5");
+
+        }
+
+        private void ArmarParametrosHorarioAgregar (ref SqlCommand comando, string legajo, string dia, TimeSpan desde, TimeSpan hasta)
+        {
+            comando.Parameters.AddWithValue("@IdMedioHorario", generarIdHorario()); 
+            comando.Parameters.AddWithValue("@Legajo", legajo);
+            comando.Parameters.AddWithValue("@Dia", dia);
+            comando.Parameters.AddWithValue("@HoraDesde", desde);
+            comando.Parameters.AddWithValue("@HoraHasta", hasta);
+        }
+
+        public bool agregarHorario(string legajo, string dia, TimeSpan desde, TimeSpan hasta)
+        {
+            SqlCommand comando = new SqlCommand();
+            ArmarParametrosHorarioAgregar(ref comando, legajo, dia, desde, hasta);
+            int filas = ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarHorario");
+            return filas == 1;
+        }
     }
 }

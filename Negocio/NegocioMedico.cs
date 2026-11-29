@@ -54,5 +54,34 @@ namespace Negocio
 
             return libres;
         }
+
+        public bool horarioValido (TimeSpan desde, TimeSpan hasta)
+        {
+            return hasta > desde;
+        }
+
+        public int agregarHorarios(string legajo, List<string> dias, TimeSpan desde, TimeSpan hasta)
+        {
+            if (!horarioValido(desde, hasta))
+            {
+                return 0;
+            }
+
+            int cantidad = 0;
+
+            foreach(string dia in dias)
+            {
+                if (dao.atiendeElDia(legajo, dia))
+                {
+                    continue;
+                }
+                if (dao.agregarHorario(legajo, dia, desde, hasta))
+                {
+                    cantidad++;
+                }
+               
+            }
+            return cantidad;
+        }
     }
 }

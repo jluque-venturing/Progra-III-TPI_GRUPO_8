@@ -374,7 +374,8 @@
             <tr>
                 <td class="auto-style26">&nbsp;</td>
                 <td class="auto-style24">
-                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar Médico" CausesValidation="True" ValidationGroup="AgregarMedico" />
+                    <asp:Button ID="btnGuardar" runat="server" Text="Guardar Médico" CausesValidation="True" ValidationGroup="AgregarMedico" OnClick="btnGuardar_Click" />
+                    <asp:Label ID="lblMensaje" runat="server" ForeColor="red"></asp:Label>
                 </td>
                 <td class="auto-style24"></td>
             </tr>
