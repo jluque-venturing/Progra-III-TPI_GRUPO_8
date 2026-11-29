@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Entidades;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,6 +25,8 @@ namespace TPINT_GRUPO_8_PR3
                 Response.Redirect("Login.aspx");
                 return;
             }
+
+            lblUsuario.Text = u.Nombre + " " + u.Apellido;
 
             if (!IsPostBack)
             {
