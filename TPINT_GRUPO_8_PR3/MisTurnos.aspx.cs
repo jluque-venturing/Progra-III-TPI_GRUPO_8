@@ -5,6 +5,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using Negocio;
 
 namespace TPINT_GRUPO_8_PR3
 {
@@ -30,7 +31,9 @@ namespace TPINT_GRUPO_8_PR3
 
             if (!IsPostBack)
             {
-                gvMisTurnos.DataSource = new System.Data.DataTable();
+                NegocioTurno negocioTurno = new NegocioTurno();
+
+                gvMisTurnos.DataSource = negocioTurno.getTurnosMedico(u.Legajo);
                 gvMisTurnos.DataBind();
             }
         }
@@ -49,6 +52,18 @@ namespace TPINT_GRUPO_8_PR3
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
 
+        }
+
+        protected void gvMisTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
+        {
+            Usuario u = (Usuario)Session["usuario"];
+
+            gvMisTurnos.PageIndex = e.NewPageIndex;
+
+            NegocioTurno negocioTurno = new NegocioTurno();
+
+            gvMisTurnos.DataSource = negocioTurno.getTurnosMedico(u.Legajo);
+            gvMisTurnos.DataBind();
         }
     }
 }

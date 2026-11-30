@@ -18,139 +18,135 @@
 
             <table style="width: 100%";>
                 <tr>
-                <td>
-                    <asp:Label ID="lblUsuario" runat="server" Text=""></asp:Label>
-                </td>
-                <td align="right">
-                    <asp:LinkButton ID="lbtnCerrarSesion" runat="server" CausesValidation="False" OnClick="lbtnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
-                </td>
-            </tr>
+                    <td>
+                        <asp:Label ID="lblUsuario" runat="server" Text=""></asp:Label>
+                    </td>
+                    <td align="right">
+                        <asp:LinkButton ID="lbtnCerrarSesion" runat="server" CausesValidation="False" OnClick="lbtnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
+                    </td>
+                </tr>
             </table>
-            <table style="width: 100%";> 
-                <tr>
-                <td style="width: 50px;">
-                    <asp:Label ID="lblBuscar" runat="server"
-                        Text="Buscar"></asp:Label>
-                </td>
-                <td style="width: 184px;">
-                    <asp:TextBox ID="txtBuscar" runat="server"
-                        Width="176px"></asp:TextBox>
-                </td>
-                <td>
-                    <asp:Button ID="btnBuscar" runat="server"
-                        Text="Buscar" OnClick="btnBuscar_Click" />
-                </td>
-            </tr>
 
-            </table>
             <table style="width: 100%";>
-                 <tr>
-                <td style="width: 150px;">
-                    <asp:Label ID="lblFechaDesde" runat="server"
-                        Text="Fecha desde"></asp:Label>
-                </td>
-                <td>
-                    <asp:TextBox ID="txtFechaDesde" runat="server"
-                        TextMode="Date"></asp:TextBox>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <asp:Label ID="lblFechaHasta" runat="server"
-                        Text="Fecha hasta"></asp:Label>
-                </td>
-                <td>
-                    <asp:TextBox ID="txtFechaHasta" runat="server"
-                        TextMode="Date"></asp:TextBox>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <asp:Label ID="lblAsistencia" runat="server"
-                        Text="Asistencia"></asp:Label>
-                </td>
-                <td>
-                    <asp:DropDownList ID="ddlAsistencia" runat="server">
-                        <asp:ListItem Text="Todas" Value="" />
-                        <asp:ListItem Text="Pendiente" Value="Pendiente" />
-                        <asp:ListItem Text="Presente" Value="Presente" />
-                        <asp:ListItem Text="Ausente" Value="Ausente" />
-                    </asp:DropDownList>
-                </td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td>
-                    <asp:Button ID="btnFiltrar" runat="server"
-                        Text="Filtrar" OnClick="btnFiltrar_Click" />
-                </td>
-            </tr>
+                <tr>
+                    <td style="width: 50px;">
+                        <asp:Label ID="lblBuscar" runat="server" Text="Buscar"></asp:Label>
+                    </td>
+                    <td style="width: 184px;">
+                        <asp:TextBox ID="txtBuscar" runat="server" Width="176px"></asp:TextBox>
+                    </td>
+                    <td>
+                        <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="btnBuscar_Click" />
+                    </td>
+                </tr>
+            </table>
+
+            <table style="width: 100%";>
+                <tr>
+                    <td style="width: 150px;">
+                        <asp:Label ID="lblFechaDesde" runat="server" Text="Fecha desde"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:TextBox ID="txtFechaDesde" runat="server" TextMode="Date"></asp:TextBox>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <asp:Label ID="lblFechaHasta" runat="server" Text="Fecha hasta"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:TextBox ID="txtFechaHasta" runat="server" TextMode="Date"></asp:TextBox>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <asp:Label ID="lblAsistencia" runat="server" Text="Asistencia"></asp:Label>
+                    </td>
+                    <td>
+                        <asp:DropDownList ID="ddlAsistencia" runat="server">
+                            <asp:ListItem Text="Todas" Value="" />
+                            <asp:ListItem Text="Pendiente" Value="Pendiente" />
+                            <asp:ListItem Text="Presente" Value="Presente" />
+                            <asp:ListItem Text="Ausente" Value="Ausente" />
+                        </asp:DropDownList>
+                    </td>
+                </tr>
+                <tr>
+                    <td>&nbsp;</td>
+                    <td>
+                        <asp:Button ID="btnFiltrar" runat="server" Text="Filtrar" OnClick="btnFiltrar_Click" />
+                    </td>
+                </tr>
             </table>
 
             <br />
 
-        <table style="width: 100%;">
-            <tr>
-                <td>
-                    <asp:Label ID="lblListadoTurnos" runat="server"
-                        Font-Bold="True" Font-Size="X-Large"
-                        Text="Listado de Turnos"></asp:Label>
-                </td>
-            </tr>
-        </table>
             <table style="width: 100%;">
-            <tr>
-                <td class="auto-style1"></td>
-                <td class="auto-style1">
-                    <asp:GridView ID="gvMisTurnos" runat="server"
-                         AutoGenerateColumns="False"
-                        ShowHeaderWhenEmpty="True"
-                        EmptyDataText="No tiene ningún turno asignado.">
+                <tr>
+                    <td>
+                        <asp:Label ID="lblListadoTurnos" runat="server"
+                            Font-Bold="True" Font-Size="X-Large"
+                            Text="Listado de Turnos"></asp:Label>
+                    </td>
+                </tr>
+            </table>
 
-                        <Columns>
+            <table style="width: 100%;">
+                <tr>
+                    <td class="auto-style1"></td>
+                    <td class="auto-style1">
+                        <asp:GridView ID="gvMisTurnos" runat="server"
+                            AutoGenerateColumns="False"
+                            ShowHeaderWhenEmpty="True"
+                            EmptyDataText="No tiene ningún turno asignado."
+                            AllowPaging="True"
+                            PageSize="5"
+                            OnPageIndexChanging="gvMisTurnos_PageIndexChanging">
 
-                            <asp:TemplateField HeaderText="Fecha">
-                                <ItemTemplate>
-                                    <asp:Label ID="lblFecha" runat="server"
-                                        Text=""></asp:Label>
-                                </ItemTemplate>
-                            </asp:TemplateField>
+                            <Columns>
 
-                            <asp:TemplateField HeaderText="Hora">
-                                <ItemTemplate>
-                                    <asp:Label ID="lblHora" runat="server"
-                                        Text=""></asp:Label>
-                                </ItemTemplate>
-                            </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Fecha">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblFecha" runat="server"
+                                            Text='<%# Eval("fecha", "{0:dd/MM/yyyy}") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Paciente">
-                                <ItemTemplate>
-                                    <asp:Label ID="lblPaciente" runat="server"
-                                        Text=""></asp:Label>
-                                </ItemTemplate>
-                            </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Hora">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblHora" runat="server"
+                                            Text='<%# Eval("hora") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Asistencia">
-                                <ItemTemplate>
-                                    <asp:Label ID="lblEstado" runat="server"
-                                        Text=""></asp:Label>
-                                </ItemTemplate>
-                            </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Paciente">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblPaciente" runat="server"
+                                            Text='<%# Eval("nombre") + " " + Eval("apellido") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
 
-                            <asp:TemplateField HeaderText="Observación">
-                                <ItemTemplate>
-                                    <asp:Label ID="lblObservacion" runat="server"
-                                        Text=""></asp:Label>
-                                </ItemTemplate>
-                            </asp:TemplateField>
+                                <asp:TemplateField HeaderText="Asistencia">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblEstado" runat="server"
+                                            Text='<%# Eval("estado") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
 
-                        </Columns>
+                                <asp:TemplateField HeaderText="Observación">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lblObservacion" runat="server"
+                                            Text='<%# Eval("observacion") %>'></asp:Label>
+                                    </ItemTemplate>
+                                </asp:TemplateField>
 
-                    </asp:GridView>
-                </td>
-                <td class="auto-style1"></td>
-            </tr>
-        </table>
+                            </Columns>
+
+                        </asp:GridView>
+                    </td>
+                    <td class="auto-style1"></td>
+                </tr>
+            </table>
 
         </div>
     </form>

@@ -13,20 +13,20 @@ namespace Datos
         public DataTable getTurnosMedico(string legajo)
         {
             string consulta = @"
-                SELECT
-                    T.IdTurno AS idTurno,
-                    T.Fecha AS fecha,
-                    T.Hora AS hora,
-                    T.Estado AS estado,
-                    P.Dni AS dni,
-                    P.Nombre AS nombre,
-                    P.Apellido AS apellido
-                FROM Turnos T
-                INNER JOIN Pacientes P
-                    ON T.IdPaciente = P.IdPaciente
-                WHERE T.Activo = 1
-                AND T.Legajo = '" + legajo + @"'";
-
+        SELECT
+            T.IdTurno AS idTurno,
+            T.Fecha AS fecha,
+            T.Hora AS hora,
+            T.Estado AS estado,
+            T.Observacion AS observacion,
+            P.Dni AS dni,
+            P.Nombre AS nombre,
+            P.Apellido AS apellido
+        FROM Turnos T
+        INNER JOIN Pacientes P
+            ON T.IdPaciente = P.IdPaciente
+        WHERE T.Activo = 1
+        AND T.Legajo = '" + legajo + @"'";
             return ds.ObtenerTabla("Turnos", consulta);
         }
 
