@@ -1,5 +1,4 @@
 ﻿using Datos;
-using Entidades;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -54,15 +53,6 @@ namespace Negocio
                     libres.Add(h.ToString(@"hh\:mm"));
 
             return libres;
-        }
-
-        public bool agregarMedico(Medico m)
-        {
-            if (dao.existeLegajo(m.getLegajo()) || dao.existeDNI(m.getDni()))
-            {
-                return false;
-            }
-            return dao.agregarMedico(m) == 1;
         }
 
         public bool horarioValido (TimeSpan desde, TimeSpan hasta)

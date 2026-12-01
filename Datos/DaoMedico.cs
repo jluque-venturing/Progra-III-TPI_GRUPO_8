@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Data.SqlClient;
-using Entidades;
 
 namespace Datos
 {
@@ -154,24 +153,6 @@ namespace Datos
             comando.Parameters.AddWithValue("@Dia", dia);
             comando.Parameters.AddWithValue("@HoraDesde", desde);
             comando.Parameters.AddWithValue("@HoraHasta", hasta);
-        }
-
-        public int agregarMedico(Medico m)
-        {
-            SqlCommand comando = new SqlCommand();
-            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = m.getLegajo();
-            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = m.getDni();
-            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = m.getNombre();
-            comando.Parameters.Add("@Apellido", SqlDbType.VarChar, 50).Value = m.getApellido();
-            comando.Parameters.Add("@Sexo", SqlDbType.Char, 1).Value = m.getSexo();
-            comando.Parameters.Add("@Nacionalidad", SqlDbType.VarChar, 50).Value = m.getNacionalidad();
-            comando.Parameters.Add("@FechaNacimiento", SqlDbType.Date).Value = m.getFechaNacimiento();
-            comando.Parameters.Add("@Direccion", SqlDbType.VarChar, 100).Value = m.getDireccion();
-            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = m.getEmail();
-            comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 20).Value = m.getTelefono();
-            comando.Parameters.Add("@IdLocalidad", SqlDbType.Char, 8).Value = m.getIdLocalidad();
-            comando.Parameters.Add("@IdEspecialidad", SqlDbType.Char, 8).Value = m.getIdEspecialidad();
-            return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarMedico");
         }
 
         public bool agregarHorario(string legajo, string dia, TimeSpan desde, TimeSpan hasta)
