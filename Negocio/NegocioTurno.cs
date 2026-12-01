@@ -1,4 +1,5 @@
 ﻿using Datos;
+using System;
 using System.Data;
 
 namespace Negocio
@@ -10,6 +11,13 @@ namespace Negocio
         public DataTable getTurnosMedico(string legajo)
         {
             return dao.getTurnosMedico(legajo);
+        }
+
+        public DataTable filtrarPorFechas(string legajo, DateTime? desde, DateTime? hasta)
+        {
+            string textoDesde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "";
+            string textoHasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "";
+            return dao.filtrarPorFechas(legajo, textoDesde, textoHasta);
         }
     }
 }

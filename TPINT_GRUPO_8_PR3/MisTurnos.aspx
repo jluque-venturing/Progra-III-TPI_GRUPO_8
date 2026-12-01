@@ -56,6 +56,10 @@
                     </td>
                     <td>
                         <asp:TextBox ID="txtFechaHasta" runat="server" TextMode="Date"></asp:TextBox>
+                        <asp:CompareValidator ID="cvFechas" runat="server" ControlToValidate="txtFechaHasta"
+                            ControlToCompare="txtFechaDesde" Operator="GreaterThanEqual" Type="Date"
+                            ErrorMessage="La fecha hasta debe ser mayor o igual a la fecha desde."
+                            ForeColor="Red" Display="Dynamic" ValidationGroup="Filtrar" />
                     </td>
                 </tr>
                 <tr>
@@ -74,7 +78,7 @@
                 <tr>
                     <td>&nbsp;</td>
                     <td>
-                        <asp:Button ID="btnFiltrar" runat="server" Text="Filtrar" OnClick="btnFiltrar_Click" />
+                        <asp:Button ID="btnFiltrar" runat="server" Text="Filtrar" OnClick="btnFiltrar_Click" ValidationGroup="Filtrar" />
                     </td>
                 </tr>
             </table>

@@ -51,7 +51,27 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid)
+            {
+                return;
+            }
 
+            Usuario u = (Usuario)Session["usuario"];
+            NegocioTurno negocioTurno = new NegocioTurno();
+
+            gvMisTurnos.PageIndex = 0;
+            gvMisTurnos.DataSource = negocioTurno.filtrarPorFechas(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta));
+            gvMisTurnos.DataBind();
+        }
+
+        private DateTime? LeerFecha(TextBox txt)
+        {
+            DateTime fecha;
+            if (DateTime.TryParse(txt.Text, out fecha))
+            {
+                return fecha;
+            }
+            return null;
         }
 
         protected void gvMisTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
