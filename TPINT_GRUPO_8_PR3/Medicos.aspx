@@ -97,7 +97,7 @@
                     <asp:RequiredFieldValidator ID="rfvLegajo" runat="server" ControlToValidate="txtLegajo"
                         ErrorMessage="El legajo es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                     <asp:RegularExpressionValidator ID="revLegajo" runat="server" ControlToValidate="txtLegajo"
-                        ValidationExpression="^\d+$" ErrorMessage="El legajo debe contener solamente números."
+                        ValidationExpression="^MED\d{5}$" ErrorMessage="El legajo debe tener el formato MED00000."
                         ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td>&nbsp;</td>
