@@ -1,4 +1,9 @@
+<<<<<<< HEAD
+using Datos;
+=======
 ﻿using Datos;
+using Entidades;
+>>>>>>> 41b7c38bb6f060a8d913e04e1f88985d022fdde7
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -26,7 +31,6 @@ namespace Negocio
 
         public string nombreDelDia(DateTime fecha)
         {
-            // Escritos igual que en CK_MedicoHorarios_Dia (sin tildes).
             string[] dias = { "Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado" };
             return dias[(int)fecha.DayOfWeek];
         }
@@ -35,6 +39,7 @@ namespace Negocio
         {
             return dao.atiendeElDia(legajo, nombreDelDia(fecha));
         }
+
         public List<string> horariosDisponibles(string legajo, DateTime fecha)
         {
             List<string> libres = new List<string>();
@@ -55,7 +60,20 @@ namespace Negocio
             return libres;
         }
 
+<<<<<<< HEAD
+        public bool horarioValido(TimeSpan desde, TimeSpan hasta)
+=======
+        public bool agregarMedico(Medico m)
+        {
+            if (dao.existeLegajo(m.getLegajo()) || dao.existeDNI(m.getDni()))
+            {
+                return false;
+            }
+            return dao.agregarMedico(m) == 1;
+        }
+
         public bool horarioValido (TimeSpan desde, TimeSpan hasta)
+>>>>>>> 41b7c38bb6f060a8d913e04e1f88985d022fdde7
         {
             return hasta > desde;
         }
@@ -69,19 +87,51 @@ namespace Negocio
 
             int cantidad = 0;
 
-            foreach(string dia in dias)
+            foreach (string dia in dias)
             {
                 if (dao.atiendeElDia(legajo, dia))
                 {
                     continue;
                 }
+
                 if (dao.agregarHorario(legajo, dia, desde, hasta))
                 {
                     cantidad++;
                 }
-               
             }
+
             return cantidad;
+        }
+
+        public bool existeUsuario(string usuario)
+        {
+            if (string.IsNullOrWhiteSpace(usuario))
+            {
+                return false;
+            }
+
+            return dao.existeUsuario(usuario.Trim());
+        }
+
+        public int agregarMedico(Entidades.Medico m)
+        {
+            if (dao.existeLegajo(m.getLegajo().Trim()))
+            {
+                return -2;
+            }
+
+            if (dao.existeDNI(m.getDni().Trim()))
+            {
+                return -3;
+            }
+
+            if (!string.IsNullOrWhiteSpace(m.getUsuario()) &&
+                dao.existeUsuario(m.getUsuario().Trim()))
+            {
+                return -1;
+            }
+
+            return dao.agregarMedico(m);
         }
     }
 }

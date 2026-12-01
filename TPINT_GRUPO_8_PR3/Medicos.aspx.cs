@@ -1,17 +1,14 @@
-﻿using Entidades;
+using Entidades;
 using Negocio;
 using System;
 using System.Web.UI.WebControls;
 using System.Collections.Generic;
-using System.Web.Hosting;
-using System.EnterpriseServices;
 
 namespace TPINT_GRUPO_8_PR3
 {
     public partial class Medicos : System.Web.UI.Page
     {
         private NegocioMedico negocio = new NegocioMedico();
-        // Las provincias y localidades están en NegocioPaciente; se reutilizan acá para no duplicarlas.
         private NegocioPaciente negocioPaciente = new NegocioPaciente();
 
         protected void Page_Load(object sender, EventArgs e)
@@ -43,6 +40,7 @@ namespace TPINT_GRUPO_8_PR3
         private void CargarEspecialidades()
         {
             NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
+
             ddlFiltrarEspecialidad.DataSource = negocioEspecialidad.getTabla();
             ddlFiltrarEspecialidad.DataTextField = "Nombre";
             ddlFiltrarEspecialidad.DataValueField = "IdEspecialidad";
@@ -125,24 +123,97 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             lblMensaje.Text = string.Empty;
+            lblMensaje.ForeColor = System.Drawing.Color.Red;
 
             if (!ValidarHorarios())
             {
                 return;
             }
 
-            
+<<<<<<< HEAD
+            Medico medicoNuevo = ConstruirMedicoDesdeFormulario();
+
+            int resultado = negocio.agregarMedico(medicoNuevo);
+
+            if (resultado == -1)
+            {
+                lblMensaje.Text = "El nombre de usuario ya existe.";
+                return;
+            }
+
+            if (resultado == -2)
+            {
+                lblMensaje.Text = "El legajo ingresado ya existe.";
+                return;
+            }
+
+            if (resultado == -3)
+            {
+                lblMensaje.Text = "El DNI ingresado ya existe.";
+                return;
+            }
+
+            if (resultado <= 0)
+            {
+                lblMensaje.Text = "No se pudo agregar el médico en la base de datos.";
+                return;
+            }
+
+            CargarMedicos(txtBuscar.Text.Trim());
+=======
+            Medico m = new Medico();
+            m.setLegajo(txtLegajo.Text.Trim());
+            m.setDni(txtDNI.Text.Trim());
+            m.setNombre(txtNombre.Text.Trim());
+            m.setApellido(txtApellido.Text.Trim());
+            m.setSexo(ddlSexo.SelectedValue);
+            m.setNacionalidad(txtNacionalidad.Text.Trim());
+            m.setFechaNacimiento(DateTime.Parse(txtFechaNacimiento.Text));
+            m.setDireccion(txtDireccion.Text.Trim());
+            m.setEmail(txtEmail.Text.Trim());
+            m.setTelefono(txtTelefono.Text.Trim());
+            m.setIdLocalidad(ddlLocalidad.SelectedValue);
+            m.setIdEspecialidad(ddlEspecialidad.SelectedValue);
+
+            if (!negocio.agregarMedico(m))
+            {
+                lblMensaje.Text = "Ya existe un médico con ese legajo o DNI";
+                return;
+            }
+>>>>>>> 41b7c38bb6f060a8d913e04e1f88985d022fdde7
 
             if (GuardarHorarios(txtLegajo.Text.Trim()))
             {
-                lblMensaje.Text = "Se agregó correctamente en la base de datos";
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "Se agregó correctamente en la base de datos.";
                 LimpiarControles();
             }
-
             else
             {
-                lblMensaje.Text = "No se pudieron guardar todos los horarios";
+                lblMensaje.Text = "El médico se agregó, pero no se pudieron guardar todos los horarios.";
             }
+        }
+
+        private Medico ConstruirMedicoDesdeFormulario()
+        {
+            Medico m = new Medico();
+
+            m.setLegajo(txtLegajo.Text.Trim());
+            m.setDni(txtDNI.Text.Trim());
+            m.setNombre(txtNombre.Text.Trim());
+            m.setApellido(txtApellido.Text.Trim());
+            m.setSexo(ddlSexo.SelectedValue);
+            m.setNacionalidad(txtNacionalidad.Text.Trim());
+            m.setFechaNacimiento(DateTime.Parse(txtFechaNacimiento.Text));
+            m.setDireccion(txtDireccion.Text.Trim());
+            m.setIdLocalidad(ddlLocalidad.SelectedValue);
+            m.setEmail(txtEmail.Text.Trim());
+            m.setTelefono(txtTelefono.Text.Trim());
+            m.setIdEspecialidad(ddlEspecialidad.SelectedValue);
+            m.setUsuario(txtUsuario.Text.Trim());
+            m.setClave(txtContraseña.Text);
+
+            return m;
         }
 
         private bool ValidarHorarios()
@@ -151,11 +222,11 @@ namespace TPINT_GRUPO_8_PR3
 
             bool hayDia = false;
 
-            foreach(ListItem item in cblDias.Items)
+            foreach (ListItem item in cblDias.Items)
             {
                 if (item.Selected)
                 {
-                    hayDia=true;
+                    hayDia = true;
                     break;
                 }
             }
@@ -191,15 +262,13 @@ namespace TPINT_GRUPO_8_PR3
                 {
                     dias.Add(item.Value);
                 }
-
-            
-
             }
+
             int cantidad = negocio.agregarHorarios(legajo, dias, desde, hasta);
             return cantidad == dias.Count;
         }
-       private void LimpiarControles()
-       
+
+        private void LimpiarControles()
         {
             txtLegajo.Text = string.Empty;
             txtDNI.Text = string.Empty;
@@ -211,6 +280,8 @@ namespace TPINT_GRUPO_8_PR3
             txtEmail.Text = string.Empty;
             txtTelefono.Text = string.Empty;
             txtUsuario.Text = string.Empty;
+            txtContraseña.Text = string.Empty;
+            txtRepetirContraseña.Text = string.Empty;
 
             ddlSexo.SelectedIndex = 0;
             ddlProvincia.SelectedIndex = 0;
@@ -219,12 +290,9 @@ namespace TPINT_GRUPO_8_PR3
             ddlHoraFin.SelectedIndex = 0;
 
             ddlLocalidad.Items.Clear();
-            ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad"));
+            ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
 
             cblDias.ClearSelection();
         }
-
-
-        }
-
     }
+}

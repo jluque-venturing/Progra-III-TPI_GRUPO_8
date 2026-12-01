@@ -78,6 +78,10 @@
         .auto-style29 {
             width: 184px;
         }
+        .auto-style30 {
+            width: 139px;
+            height: 26px;
+        }
     </style>
 </head>
 <body>
@@ -363,13 +367,15 @@
                 <td>&nbsp;</td>
             </tr>
             <tr>
-                <td class="auto-style25">
+                <td class="auto-style30">
                     <asp:Label ID="lblRepetirContraseña" runat="server" Text="Repetir contraseña"></asp:Label>
                 </td>
-                <td>
+                <td class="auto-style10">
                     <asp:TextBox ID="txtRepetirContraseña" runat="server" TextMode="Password"></asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvContraseña0" runat="server" ControlToValidate="txtContraseña"
+                        ErrorMessage="La contraseña es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
-                <td>&nbsp;</td>
+                <td class="auto-style10"></td>
             </tr>
             <tr>
                 <td class="auto-style26">&nbsp;</td>
