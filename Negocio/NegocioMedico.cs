@@ -56,20 +56,7 @@ namespace Negocio
             return libres;
         }
 
-<<<<<<< HEAD
         public bool horarioValido(TimeSpan desde, TimeSpan hasta)
-=======
-        public bool agregarMedico(Medico m)
-        {
-            if (dao.existeLegajo(m.getLegajo()) || dao.existeDNI(m.getDni()))
-            {
-                return false;
-            }
-            return dao.agregarMedico(m) == 1;
-        }
-
-        public bool horarioValido (TimeSpan desde, TimeSpan hasta)
->>>>>>> 41b7c38bb6f060a8d913e04e1f88985d022fdde7
         {
             return hasta > desde;
         }

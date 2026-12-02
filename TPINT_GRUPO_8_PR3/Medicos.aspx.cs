@@ -161,27 +161,6 @@ namespace TPINT_GRUPO_8_PR3
 
             CargarMedicos(txtBuscar.Text.Trim());
 
-            Medico m = new Medico();
-            m.setLegajo(txtLegajo.Text.Trim());
-            m.setDni(txtDNI.Text.Trim());
-            m.setNombre(txtNombre.Text.Trim());
-            m.setApellido(txtApellido.Text.Trim());
-            m.setSexo(ddlSexo.SelectedValue);
-            m.setNacionalidad(txtNacionalidad.Text.Trim());
-            m.setFechaNacimiento(DateTime.Parse(txtFechaNacimiento.Text));
-            m.setDireccion(txtDireccion.Text.Trim());
-            m.setEmail(txtEmail.Text.Trim());
-            m.setTelefono(txtTelefono.Text.Trim());
-            m.setIdLocalidad(ddlLocalidad.SelectedValue);
-            m.setIdEspecialidad(ddlEspecialidad.SelectedValue);
-
-            if (!negocio.agregarMedico(m))
-            {
-                lblMensaje.Text = "Ya existe un médico con ese legajo o DNI";
-                return;
-            }
-
-
             if (GuardarHorarios(txtLegajo.Text.Trim()))
             {
                 lblMensaje.ForeColor = System.Drawing.Color.Green;
