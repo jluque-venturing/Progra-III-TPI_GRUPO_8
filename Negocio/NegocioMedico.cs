@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 using Datos;
-=======
-﻿using Datos;
 using Entidades;
->>>>>>> 41b7c38bb6f060a8d913e04e1f88985d022fdde7
 using System;
 using System.Collections.Generic;
 using System.Data;

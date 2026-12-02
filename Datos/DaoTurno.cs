@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data;
+using System.Data.SqlClient;
+using Entidades;
 
 namespace Datos
 {
@@ -65,6 +67,40 @@ namespace Datos
             string consulta = "SELECT Hora FROM Turnos WHERE Activo = 1 AND Legajo = '"
                 + legajo.Replace("'", "''") + "' AND Fecha = '" + fecha.ToString("yyyy-MM-dd") + "'";
             return ds.ObtenerTabla("Turnos", consulta);
+        }
+
+        public bool existeTurno (Turno t)
+        {
+            string consulta = "SELECT IdTurno FROM Turnos WHERE Legajo = '" + t.getLegajo().Replace("'", "''") +
+                "' AND Fecha = '" + t.getFecha().ToString("yyyy-MM-dd") + " ' AND Hora = '" + t.getHora().ToString("00") + ":00:00'";
+
+            return ds.existe(consulta);
+        }
+
+        private string generarIdTurno()
+        {
+            string consulta = "SELECT ISNULL(SUBSTRING(IdTurno, 4, 5) AS INT )), 0) + 1 AS Siguiente FROM Turnos";
+            DataTable tabla = ds.ObtenerTabla("Turnos", consulta);
+            int siguiente = Convert.ToInt32(tabla.Rows[0]["Siguiente"]);
+            return "TUR" + siguiente.ToString("D5");
+        }
+
+        private void ArmarParametrosTurnoAgregar(ref SqlCommand comando, Turno t)
+        {
+            comando.Parameters.AddWithValue("@IdTurno", generarIdTurno());
+            comando.Parameters.AddWithValue("@Legajo", t.getLegajo());
+            comando.Parameters.AddWithValue("@IdPaciente", t.getIdPaciente());
+            comando.Parameters.AddWithValue("@Fecha", t.getFecha());
+            comando.Parameters.AddWithValue("@Hora", new TimeSpan(t.getHora(), 0, 0));
+
+
+        }
+
+        public int agregarTurno(Turno t)
+        {
+            SqlCommand comando = new SqlCommand();
+            ArmarParametrosTurnoAgregar(ref comando, t);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarTurno");
         }
     }
 }

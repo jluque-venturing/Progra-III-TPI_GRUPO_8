@@ -130,7 +130,7 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-<<<<<<< HEAD
+
             Medico medicoNuevo = ConstruirMedicoDesdeFormulario();
 
             int resultado = negocio.agregarMedico(medicoNuevo);
@@ -160,7 +160,7 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             CargarMedicos(txtBuscar.Text.Trim());
-=======
+
             Medico m = new Medico();
             m.setLegajo(txtLegajo.Text.Trim());
             m.setDni(txtDNI.Text.Trim());
@@ -180,7 +180,7 @@ namespace TPINT_GRUPO_8_PR3
                 lblMensaje.Text = "Ya existe un médico con ese legajo o DNI";
                 return;
             }
->>>>>>> 41b7c38bb6f060a8d913e04e1f88985d022fdde7
+
 
             if (GuardarHorarios(txtLegajo.Text.Trim()))
             {

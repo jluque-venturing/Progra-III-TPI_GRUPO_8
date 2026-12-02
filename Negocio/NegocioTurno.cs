@@ -1,4 +1,5 @@
 ﻿using Datos;
+using Entidades;
 using System;
 using System.Data;
 
@@ -18,6 +19,18 @@ namespace Negocio
             string textoDesde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "";
             string textoHasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "";
             return dao.filtrarPorFechas(legajo, textoDesde, textoHasta);
+        }
+
+        public bool agregarTurno(Turno t)
+        {
+            int filas = 0;
+
+            if (!dao.existeTurno(t))
+            {
+                filas = dao.agregarTurno(t);
+            }
+
+            return filas == 1;
         }
     }
 }

@@ -7,6 +7,7 @@ namespace Entidades
         private int idTurno;
         private string legajo;
         private string dniPaciente;
+        private string idPaciente;
         private DateTime fecha;
         private int hora;
         private string asistencia;
@@ -44,6 +45,16 @@ namespace Entidades
         public void setDNIPaciente(string dniPaciente)
         {
             this.dniPaciente = dniPaciente;
+        }
+
+        public string getIdPaciente()
+        {
+            return idPaciente;
+        }
+
+        public void setIdPaciente(string idPaciente)
+        {
+            this.idPaciente = idPaciente;
         }
 
         public DateTime getFecha()
