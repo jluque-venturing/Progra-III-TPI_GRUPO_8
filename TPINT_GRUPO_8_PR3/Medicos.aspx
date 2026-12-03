@@ -372,8 +372,11 @@
                 </td>
                 <td class="auto-style10">
                     <asp:TextBox ID="txtRepetirContraseña" runat="server" TextMode="Password"></asp:TextBox>
-                    <asp:RequiredFieldValidator ID="rfvContraseña0" runat="server" ControlToValidate="txtContraseña"
-                        ErrorMessage="La contraseña es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
+                    <asp:RequiredFieldValidator ID="rfvContraseña0" runat="server" ControlToValidate="txtRepetirContraseña"
+                        ErrorMessage="Debe repetir la contraseña." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
+                    <asp:CompareValidator ID="cvContraseña" runat="server" ControlToValidate="txtRepetirContraseña"
+                        ControlToCompare="txtContraseña" Operator="Equal" Type="String"
+                        ErrorMessage="Las contraseñas no coinciden." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style10"></td>
             </tr>
