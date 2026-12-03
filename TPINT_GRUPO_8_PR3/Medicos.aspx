@@ -384,6 +384,7 @@
                 <td class="auto-style26">&nbsp;</td>
                 <td class="auto-style24">
                     <asp:Button ID="btnGuardar" runat="server" Text="Guardar Médico" CausesValidation="True" ValidationGroup="AgregarMedico" OnClick="btnGuardar_Click" />
+                    <asp:Button ID="btnModificar" runat="server" Text="Modificar Médico" CausesValidation="True" ValidationGroup="AgregarMedico" OnClick="btnModificar_Click" Visible="False" />
                     <asp:Label ID="lblMensaje" runat="server" ForeColor="red"></asp:Label>
                 </td>
                 <td class="auto-style24"></td>
@@ -436,8 +437,9 @@
             <tr>
                 <td>&nbsp;</td>
                 <td>
-                    <asp:GridView ID="gvMedicos" runat="server" AutoGenerateColumns="False" ShowHeaderWhenEmpty="True" EmptyDataText="No hay médicos registrados." AllowPaging="True" PageSize="10" OnPageIndexChanging="gvMedicos_PageIndexChanging">
+                    <asp:GridView ID="gvMedicos" runat="server" AutoGenerateColumns="False" ShowHeaderWhenEmpty="True" EmptyDataText="No hay médicos registrados." AllowPaging="True" PageSize="10" OnPageIndexChanging="gvMedicos_PageIndexChanging" OnSelectedIndexChanged="gvMedicos_SelectedIndexChanged">
                         <Columns>
+                            <asp:CommandField ShowSelectButton="True" SelectText="Seleccionar" />
                             <asp:TemplateField HeaderText="Legajo">
                                 <ItemTemplate>
                                     <asp:Label ID="lblItLegajo" runat="server" Text='<%# Bind("Legajo") %>'></asp:Label>

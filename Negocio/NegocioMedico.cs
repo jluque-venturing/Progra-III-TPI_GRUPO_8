@@ -116,5 +116,43 @@ namespace Negocio
 
             return dao.agregarMedico(m);
         }
+
+        public DataTable getMedico(string legajo)
+        {
+            return dao.getMedicoPorLegajo(legajo);
+        }
+
+        public DataTable getHorarios(string legajo)
+        {
+            return dao.getHorarios(legajo);
+        }
+
+        public bool modificarMedico(Medico m)
+        {
+            DataTable actual = dao.getMedicoPorLegajo(m.getLegajo());
+            if (actual.Rows.Count == 0)
+            {
+                return false;
+            }
+
+            string dniActual = actual.Rows[0]["Dni"].ToString().Trim();
+            if (dniActual != m.getDni() && dao.existeDNI(m.getDni()))
+            {
+                return false;
+            }
+
+            return dao.modificarMedico(m) == 1;
+        }
+
+        public bool modificarHorarios(string legajo, List<string> dias, TimeSpan desde, TimeSpan hasta)
+        {
+            if (!horarioValido(desde, hasta) || dias.Count == 0)
+            {
+                return false;
+            }
+
+            dao.eliminarHorarios(legajo);
+            return agregarHorarios(legajo, dias, desde, hasta) == dias.Count;
+        }
     }
 }

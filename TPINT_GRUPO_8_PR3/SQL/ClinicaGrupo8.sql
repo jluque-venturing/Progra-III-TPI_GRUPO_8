@@ -324,6 +324,14 @@ BEGIN
 END
 GO
 
+CREATE PROCEDURE spEliminarHorariosMedico
+	@Legajo CHAR(8)
+AS
+BEGIN
+	DELETE FROM MedicoHorarios WHERE Legajo = @Legajo;
+END
+GO
+
 CREATE PROCEDURE spCargarAsistencia
 	@IdTurno CHAR(8),
 	@Estado VARCHAR(10),

@@ -199,5 +199,55 @@ namespace Datos
             ArmarParametrosMedicoAgregar(ref comando, m);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarMedico");
         }
+
+        public DataTable getMedicoPorLegajo(string legajo)
+        {
+            string consulta = @"
+                SELECT M.Legajo, M.Dni, M.Nombre, M.Apellido, M.Sexo, M.Nacionalidad, M.FechaNacimiento,
+                    M.Direccion, M.Email, M.Telefono, M.IdLocalidad, L.IdProvincia, M.IdEspecialidad
+                FROM Medicos M
+                INNER JOIN Localidades L ON M.IdLocalidad = L.IdLocalidad
+                WHERE M.Legajo = '" + legajo.Replace("'", "''") + "'";
+
+            return ds.ObtenerTabla("Medico", consulta);
+        }
+
+        public DataTable getHorarios(string legajo)
+        {
+            string consulta = "SELECT Dia, HoraDesde, HoraHasta FROM MedicoHorarios WHERE Legajo = '"
+                + legajo.Replace("'", "''") + "'";
+
+            return ds.ObtenerTabla("MedicoHorarios", consulta);
+        }
+
+        private void armarParametrosModificar(ref SqlCommand comando, Medico m)
+        {
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = m.getLegajo();
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = m.getDni();
+            comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = m.getNombre();
+            comando.Parameters.Add("@Apellido", SqlDbType.VarChar, 50).Value = m.getApellido();
+            comando.Parameters.Add("@Sexo", SqlDbType.Char, 1).Value = m.getSexo();
+            comando.Parameters.Add("@Nacionalidad", SqlDbType.VarChar, 50).Value = m.getNacionalidad();
+            comando.Parameters.Add("@FechaNacimiento", SqlDbType.Date).Value = m.getFechaNacimiento();
+            comando.Parameters.Add("@Direccion", SqlDbType.VarChar, 100).Value = m.getDireccion();
+            comando.Parameters.Add("@Email", SqlDbType.VarChar, 100).Value = m.getEmail();
+            comando.Parameters.Add("@Telefono", SqlDbType.VarChar, 20).Value = m.getTelefono();
+            comando.Parameters.Add("@IdLocalidad", SqlDbType.Char, 8).Value = m.getIdLocalidad();
+            comando.Parameters.Add("@IdEspecialidad", SqlDbType.Char, 8).Value = m.getIdEspecialidad();
+        }
+
+        public int modificarMedico(Medico m)
+        {
+            SqlCommand comando = new SqlCommand();
+            armarParametrosModificar(ref comando, m);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarMedico");
+        }
+
+        public int eliminarHorarios(string legajo)
+        {
+            SqlCommand comando = new SqlCommand();
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spEliminarHorariosMedico");
+        }
     }
 }

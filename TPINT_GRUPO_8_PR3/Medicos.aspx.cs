@@ -3,6 +3,7 @@ using Negocio;
 using System;
 using System.Web.UI.WebControls;
 using System.Collections.Generic;
+using System.Data;
 
 namespace TPINT_GRUPO_8_PR3
 {
@@ -272,6 +273,108 @@ namespace TPINT_GRUPO_8_PR3
             ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
 
             cblDias.ClearSelection();
+        }
+
+        protected void gvMedicos_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            string legajo = ((Label)gvMedicos.SelectedRow.FindControl("lblItLegajo")).Text;
+            DataTable tabla = negocio.getMedico(legajo);
+            if (tabla.Rows.Count == 0)
+            {
+                return;
+            }
+
+            DataRow fila = tabla.Rows[0];
+            txtLegajo.Text = fila["Legajo"].ToString().Trim();
+            txtDNI.Text = fila["Dni"].ToString().Trim();
+            txtNombre.Text = fila["Nombre"].ToString();
+            txtApellido.Text = fila["Apellido"].ToString();
+            ddlSexo.SelectedValue = fila["Sexo"].ToString();
+            txtNacionalidad.Text = fila["Nacionalidad"].ToString();
+            txtFechaNacimiento.Text = ((DateTime)fila["FechaNacimiento"]).ToString("yyyy-MM-dd");
+            txtDireccion.Text = fila["Direccion"].ToString();
+            txtEmail.Text = fila["Email"].ToString();
+            txtTelefono.Text = fila["Telefono"].ToString();
+            ddlEspecialidad.SelectedValue = fila["IdEspecialidad"].ToString();
+
+            ddlProvincia.SelectedValue = fila["IdProvincia"].ToString();
+            ddlProvincia_SelectedIndexChanged(ddlProvincia, EventArgs.Empty);
+            ddlLocalidad.SelectedValue = fila["IdLocalidad"].ToString();
+
+            cblDias.ClearSelection();
+            DataTable horarios = negocio.getHorarios(legajo);
+            foreach (DataRow h in horarios.Rows)
+            {
+                ListItem dia = cblDias.Items.FindByValue(h["Dia"].ToString());
+                if (dia != null)
+                {
+                    dia.Selected = true;
+                }
+            }
+            if (horarios.Rows.Count > 0)
+            {
+                ddlHoraInicio.SelectedValue = ((TimeSpan)horarios.Rows[0]["HoraDesde"]).ToString(@"hh\:mm");
+                ddlHoraFin.SelectedValue = ((TimeSpan)horarios.Rows[0]["HoraHasta"]).ToString(@"hh\:mm");
+            }
+
+            ModoModificar(true);
+            lblMensaje.Text = string.Empty;
+        }
+
+        protected void btnModificar_Click(object sender, EventArgs e)
+        {
+            if (!Page.IsValid || !ValidarHorarios())
+            {
+                return;
+            }
+
+            Medico m = ConstruirMedicoDesdeFormulario();
+
+            if (!negocio.modificarMedico(m))
+            {
+                lblMensaje.Text = "No se pudo modificar: ya existe otro médico con ese DNI";
+                return;
+            }
+
+            List<string> dias = new List<string>();
+            foreach (ListItem item in cblDias.Items)
+            {
+                if (item.Selected)
+                {
+                    dias.Add(item.Value);
+                }
+            }
+
+            TimeSpan desde = TimeSpan.Parse(ddlHoraInicio.SelectedValue);
+            TimeSpan hasta = TimeSpan.Parse(ddlHoraFin.SelectedValue);
+
+            if (negocio.modificarHorarios(m.getLegajo(), dias, desde, hasta))
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "El médico se modificó correctamente";
+            }
+            else
+            {
+                lblMensaje.Text = "Se modificaron los datos, pero no los horarios";
+            }
+
+            LimpiarControles();
+            ModoModificar(false);
+            gvMedicos.SelectedIndex = -1;
+            CargarMedicos(txtBuscar.Text.Trim());
+        }
+
+        // Al modificar no se cambian legajo, usuario ni contraseña, por eso no se validan.
+        private void ModoModificar(bool modificando)
+        {
+            txtLegajo.Enabled = !modificando;
+            rfvLegajo.Enabled = !modificando;
+            revLegajo.Enabled = !modificando;
+            rfvUsuario.Enabled = !modificando;
+            rfvContraseña.Enabled = !modificando;
+            rfvContraseña0.Enabled = !modificando;
+            btnGuardar.Visible = !modificando;
+            btnModificar.Visible = modificando;
         }
     }
 }
