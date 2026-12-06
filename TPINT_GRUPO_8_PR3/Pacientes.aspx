@@ -286,9 +286,19 @@
             OnRowEditing="gvPacientes_RowEditing"
             OnRowCancelingEdit="gvPacientes_RowCancelingEdit"
             OnRowUpdating="gvPacientes_RowUpdating"
+            OnRowDeleting="gvPacientes_RowDeleting"
             OnRowDataBound="gvPacientes_RowDataBound">
                 <Columns>
                     <asp:CommandField ShowSelectButton="True" SelectText="Seleccionar" ShowEditButton="true" CausesValidation="False"/>
+                    <asp:TemplateField HeaderText="">
+                        <ItemTemplate>
+                            <asp:LinkButton ID="lbtnEliminar" runat="server" CommandName="Delete" Text="Eliminar"
+                                CausesValidation="False"
+                                OnClientClick="return confirm('¿Está seguro que desea eliminar el registro?');" />
+                        </ItemTemplate>
+                        <EditItemTemplate>
+                        </EditItemTemplate>
+                    </asp:TemplateField>
                     <asp:TemplateField HeaderText="DNI">
                         <ItemTemplate>
                             <asp:Label ID="lblDni" runat="server" Text='<%# Bind("Dni") %>' />

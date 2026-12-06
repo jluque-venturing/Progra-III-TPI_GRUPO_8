@@ -102,6 +102,13 @@ namespace Datos
             return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarPaciente");
         }
 
+        public int bajaPaciente(string dni)
+        {
+            SqlCommand comando = new SqlCommand();
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = dni;
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spBajaPaciente");
+        }
+
         private void armarParametrosAgregar(ref SqlCommand comando, Paciente p)
         {
             comando.Parameters.Add("@IdPaciente", SqlDbType.Char, 8).Value = p.getIdPaciente();

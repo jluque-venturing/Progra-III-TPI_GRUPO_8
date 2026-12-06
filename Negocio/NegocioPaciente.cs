@@ -67,6 +67,13 @@ namespace Negocio
             return dao.agregarPaciente(p) == 1;
         }
 
+        public bool bajaPaciente(string dni)
+        {
+            DaoPaciente dao = new DaoPaciente();
+
+            return dao.bajaPaciente(dni) == 1;
+        }
+
         public bool modificarPaciente(Paciente p)
         {
             DaoPaciente dao = new DaoPaciente();
