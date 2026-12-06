@@ -4,6 +4,7 @@ using System;
 using System.Web.UI.WebControls;
 using System.Collections.Generic;
 using System.Data;
+using System.Timers;
 
 namespace TPINT_GRUPO_8_PR3
 {
@@ -277,6 +278,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void gvMedicos_SelectedIndexChanged(object sender, EventArgs e)
         {
+            lblMensajeUsuario.Text = string.Empty;
+
             string legajo = ((Label)gvMedicos.SelectedRow.FindControl("lblItLegajo")).Text;
             DataTable tabla = negocio.getMedico(legajo);
             if (tabla.Rows.Count == 0)
@@ -319,6 +322,14 @@ namespace TPINT_GRUPO_8_PR3
 
             ModoModificar(true);
             lblMensaje.Text = string.Empty;
+
+            ViewState["LegajoUsuario"] = legajo;
+            lblMedicoUsuario.Text = "Medico seleccionado: " + txtApellido.Text + ", " + txtNombre.Text + " (" + legajo + ")";
+            txtUsuarioMod.Text = negocio.getUsuario(legajo);
+            txtClaveMod.Text = string.Empty;
+            txtRepetirClaveMod.Text = string.Empty;
+
+            
         }
 
         protected void btnModificar_Click(object sender, EventArgs e)
@@ -375,6 +386,47 @@ namespace TPINT_GRUPO_8_PR3
             rfvContraseña0.Enabled = !modificando;
             btnGuardar.Visible = !modificando;
             btnModificar.Visible = modificando;
+        }
+
+        protected void btnModificarUsuario_Click(object sender, EventArgs e)
+        {
+            lblMensajeUsuario.ForeColor = System.Drawing.Color.Red;
+            lblMensajeUsuario.Text = string.Empty;
+
+            if (!Page.IsValid)
+            {
+                return;
+            }
+
+            if (ViewState["LegajoUsuario"] == null)
+            {
+                lblMensajeUsuario.Text = "Seleccione un médico de la grilla";
+                return;
+            }
+
+            string legajo = ViewState["LegajoUsuario"].ToString();
+            int resultado = negocio.modificarUsuario(legajo, txtUsuarioMod.Text.Trim(), txtClaveMod.Text);
+
+            if (resultado == -1)
+            {
+                lblMensajeUsuario.Text = "El nombre de usuario ya existe.";
+                return;
+            }
+
+            if (resultado <= 0)
+            {
+                lblMensajeUsuario.Text = "No se pudo modificar el usuario";
+                return;
+            }
+
+            lblMensajeUsuario.ForeColor = System.Drawing.Color.Green;
+            lblMensajeUsuario.Text = "El usuario y la contraseña se modificaron correctamente";
+
+            txtUsuarioMod.Text = negocio.getUsuario(legajo);
+            txtClaveMod.Text = string.Empty;
+            txtRepetirClaveMod.Text = string.Empty;
+            lblMedicoUsuario.Text = "Seleccione un médico en la grilla para modificar su usuario";
+            ViewState["LegajoUsuario"] = null;
         }
     }
 }

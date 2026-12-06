@@ -249,5 +249,31 @@ namespace Datos
             comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
             return ds.EjecutarProcedimientoAlmacenado(comando, "spEliminarHorariosMedico");
         }
+
+        public string getUsuarioPorLegajo(string legajo)
+        {
+            string consulta = "SELECT Usuario FROM Medicos WHERE Legajo = '" + legajo.Replace("'", "''") + "'";
+            DataTable tabla = ds.ObtenerTabla("Medicos", consulta);
+
+            if (tabla.Rows.Count == 0 || tabla.Rows[0]["Usuario"] == DBNull.Value)
+            {
+                return "";
+            }
+            return tabla.Rows[0]["Usuario"].ToString();
+        }
+
+        private void ArmarParametrosUsuarioModificar(ref SqlCommand comando, string legajo, string usuario, string clave)
+        {
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            comando.Parameters.Add("@Usuario", SqlDbType.VarChar, 30).Value = usuario;
+            comando.Parameters.Add("@Clave", SqlDbType.VarChar, 30).Value = clave;
+        }
+
+        public int modificarUsuario (string legajo, string usuario, string clave)
+        {
+            SqlCommand comando = new SqlCommand();
+            ArmarParametrosUsuarioModificar(ref comando, legajo, usuario, clave);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarUsuario");
+        }
     }
 }

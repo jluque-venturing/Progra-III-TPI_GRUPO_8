@@ -154,5 +154,30 @@ namespace Negocio
             dao.eliminarHorarios(legajo);
             return agregarHorarios(legajo, dias, desde, hasta) == dias.Count;
         }
+
+        public string getUsuario (string legajo)
+        {
+            return dao.getUsuarioPorLegajo (legajo);
+        }
+
+        public int modificarUsuario (string legajo, string usuario, string clave)
+        {
+            if (string.IsNullOrWhiteSpace(legajo) || string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(clave))
+            {
+                return 0;
+            }
+
+            usuario = usuario.Trim();
+            string usuarioActual = dao.getUsuarioPorLegajo(legajo);
+
+            if (!string.Equals(usuario, usuarioActual, StringComparison.OrdinalIgnoreCase) && dao.existeUsuario(usuario))
+            {
+                return -1;
+            }
+
+            return dao.modificarUsuario(legajo, usuario, clave);
+        }
+
+
     }
 }

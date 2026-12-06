@@ -397,6 +397,75 @@
         </table>
         <table class="auto-style15">
             <tr>
+                <td>
+                    <asp:Label ID="titulo5" runat="server" Font-Bold="true" Font-Size="X-Large" Text="Modificar usuario y contraseña"></asp:Label>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <asp:Label ID="lblMedicoUsuario" runat="server" Text="Seleccione un médico en la grilla para modificar su usuario."></asp:Label>
+                </td>
+            </tr>
+            </table>
+        <table class="auto-style15">
+            <tr>
+                <td class="auto-style25">
+                   <asp:Label ID="lblUsuarioMod" runat="server" Text="Usuario"></asp:Label>
+                </td>
+                <td>
+                    <asp:TextBox ID="txtUsuarioMod" runat="server" MaxLength="30"></asp:TextBox>
+                </td>
+                <td>
+                    <asp:RequiredFieldValidator ID="rfvUsuarioMod" runat="server" ControlToValidate="txtUsuarioMod"
+                        ErrorMessage="El usuario es obligatorio." Text="*" ForeColor="Red" ValidationGroup="ModificarUsuario" />
+                </td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="auto-style25">
+                   <asp:Label ID="lblClaveMod" runat="server" Text="Contraseña"></asp:Label>
+                </td>
+                <td>
+                        <asp:TextBox ID="txtClaveMod" runat="server" MaxLength="30"></asp:TextBox>
+</td>
+<td>
+    <asp:RequiredFieldValidator ID="rfvClaveMod" runat="server" ControlToValidate="txtClaveMod"
+        ErrorMessage="La contraseña es obligatoria." Text="*" ForeColor="Red" ValidationGroup="ModificarUsuario" />
+                </td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="auto-style25">
+                    <asp:Label ID="lblRepetirClaveMod" runat="server" Text="Repetir contraseña"></asp:Label>
+                </td>
+                <td>
+                    <asp:TextBox ID="txtRepetirClaveMod" runat="server" TextMode="Password" MaxLength="30"></asp:TextBox>
+
+                    <asp:RequiredFieldValidator ID="rfvRepetirClaveMod" runat="server" ControlToValidate="txtRepetirClaveMod"
+                        ControlToCompare="txtClaveMod" Operator="Equal" Type="String" ErrorMessage="Las contraseñas no coinciden" Text="*" ForeColor="Red"
+                        ValidationGroup="ModificarUsuario"></asp:RequiredFieldValidator>
+                </td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td class="auto-style25">&nbsp;</td>
+                <td>
+                    <asp:Button ID="btnModificarUsuario" runat="server" Text="Modificar usuario" CausesValidation="true"
+                        ValidationGroup="ModificarUsuario" OnClick="btnModificarUsuario_Click" />
+                </td>
+                <td>&nbsp;</td>
+                <td>&nbsp;</td>
+    
+                <td class="auto-style25">&nbsp;</td>
+                <td>
+                    <asp:ValidationSummary ID="vsUsuario" runat="server" ValidationGroup="ModificarUsuario" ForeColor="Red" />
+                    <asp:Label ID="lblMensajeUsuario" runat="server" ForeColor="Red"></asp:Label>
+                </td>
+                <td>&nbsp;</td>
+            </tr>
+        </table>
+        <table class="auto-style15">
+            <tr>
                 <td class="auto-style27">
                     <asp:Label ID="titulo4" runat="server" Font-Bold="True" Font-Size="X-Large" Text="Buscar Médicos"></asp:Label>
                 </td>
