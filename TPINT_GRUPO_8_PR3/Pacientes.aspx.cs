@@ -17,6 +17,8 @@ namespace TPINT_GRUPO_8_PR3
 
         private void CargarPacientes(string filtro)
         {
+            
+
             if (string.IsNullOrWhiteSpace(filtro))
             {
                 gvPacientes.DataSource = negocio.getTabla();
@@ -61,6 +63,7 @@ namespace TPINT_GRUPO_8_PR3
             {
                 CargarPacientes("");
                 CargarProvincias();
+               
             }
         }
 
@@ -322,5 +325,7 @@ namespace TPINT_GRUPO_8_PR3
                 item.Selected = true;
             }
         }
+
+        
     }
 }
