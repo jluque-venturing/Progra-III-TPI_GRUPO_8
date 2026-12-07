@@ -252,8 +252,9 @@
                     <td>
                         <asp:TextBox ID="txtBuscar" runat="server" />
                     </td>
-                    
-                    
+                    <td>
+                        <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="btnBuscar_Click" CausesValidation="False" />
+                    </td>
                     <td style="padding-left:30px">
                         <asp:Label ID="lblFiltrarSexo" runat="server" Text="Filtrar por sexo:" />
                     </td>

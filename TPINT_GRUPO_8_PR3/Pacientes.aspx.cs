@@ -326,6 +326,32 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
-        
+        protected void gvPacientes_RowDeleting(object sender, GridViewDeleteEventArgs e)
+        {
+            GridViewRow fila = gvPacientes.Rows[e.RowIndex];
+
+            string dni = ((Label)fila.FindControl("lblDni")).Text.Trim();
+
+            if (negocio.bajaPaciente(dni))
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "Se eliminó correctamente el paciente";
+            }
+            else
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "No se pudo eliminar el paciente";
+            }
+
+            gvPacientes.EditIndex = -1;
+            CargarPacientes(txtBuscar.Text.Trim());
+
+            if (gvPacientes.Rows.Count == 0 && gvPacientes.PageIndex > 0)
+            {
+                gvPacientes.PageIndex--;
+                CargarPacientes(txtBuscar.Text.Trim());
+            }
+        }
+
     }
 }
