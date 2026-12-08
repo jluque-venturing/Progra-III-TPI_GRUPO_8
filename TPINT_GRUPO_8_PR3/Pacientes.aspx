@@ -252,9 +252,15 @@
                     <td>
                         <asp:TextBox ID="txtBuscar" runat="server" />
                     </td>
-                    <td>
-                        <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="btnBuscar_Click" CausesValidation="False" />
+                    <td style="padding-left:30px">
+                <asp:Label ID="lblFiltrarProvincia" runat="server" Text="Filtrar por provincia:"></asp:Label>
                     </td>
+                    <td>
+                    <asp:DropDownList ID="ddlFiltroProvincia" runat="server">
+                <asp:ListItem Text="Todas las provincias" Value="" />
+            </asp:DropDownList>
+                       </td>
+                    
                     <td style="padding-left:30px">
                         <asp:Label ID="lblFiltrarSexo" runat="server" Text="Filtrar por sexo:" />
                     </td>
@@ -266,7 +272,19 @@
                         </asp:DropDownList>
                     </td>
                 </tr>
-                
+                <tr>
+                 <td>&nbsp;</td>
+                    <td>
+    <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="btnBuscar_Click" CausesValidation="False" />
+</td>
+                    <td>&nbsp;</td>
+                     <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+    <td>
+        <asp:Button ID="btnFiltrar" runat="server" Text="Filtrar" OnClick="btnFiltrar_Click" CausesValidation="False" />
+    </td>
+</tr>
+
             </table>
 
             <br />

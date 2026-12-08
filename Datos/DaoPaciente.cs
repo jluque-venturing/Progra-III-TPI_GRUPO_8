@@ -159,6 +159,46 @@ namespace Datos
             return ds.ObtenerTabla("Localidades", consulta);
         }
 
-        
+        public DataTable filtrarPacientes(string filtro, string idProvincia, string sexo)
+        {
+            string texto = filtro.Replace("'", "''");
+
+            string consulta = @"
+        SELECT
+            P.IdPaciente AS idPaciente,
+            P.Dni AS dni,
+            P.Nombre AS nombre,
+            P.Apellido AS apellido,
+            P.Sexo AS sexo,
+            P.Nacionalidad AS nacionalidad,
+            P.FechaNacimiento AS fechaNacimiento,
+            P.Direccion AS direccion,
+            P.Email AS email,
+            P.Telefono AS telefono,
+            L.Nombre AS localidad,
+            PR.Nombre AS provincia
+        FROM Pacientes P
+        INNER JOIN Localidades L
+            ON P.IdLocalidad = L.IdLocalidad
+        INNER JOIN Provincias PR
+            ON L.IdProvincia = PR.IdProvincia
+        WHERE P.Activo = 1
+          AND (P.Nombre LIKE '%" + texto + @"%'
+            OR P.Apellido LIKE '%" + texto + @"%'
+            OR P.Dni LIKE '%" + texto + @"%')";
+
+            if (idProvincia != "")
+            {
+                consulta += " AND PR.IdProvincia = '" + idProvincia.Replace("'", "''") + "'";
+
+            }
+
+            if (sexo != "")
+            {
+                consulta += " AND P.Sexo = '" + sexo.Replace("'", "''") + "'";
+            }
+
+            return ds.ObtenerTabla("Pacientes", consulta);
+        }
     }
 }

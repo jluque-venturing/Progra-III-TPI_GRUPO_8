@@ -81,6 +81,10 @@ namespace Negocio
             return dao.modificarPaciente(p) == 1;
         }
 
-        
+        public DataTable filtrarPacientes(string filtro, string idProvincia, string sexo)
+        {
+            DaoPaciente dao = new DaoPaciente();
+            return dao.filtrarPacientes(filtro, idProvincia, sexo);
+        }
     }
 }

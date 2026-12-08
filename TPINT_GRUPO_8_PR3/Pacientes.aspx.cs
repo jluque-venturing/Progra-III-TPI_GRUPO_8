@@ -17,15 +17,16 @@ namespace TPINT_GRUPO_8_PR3
 
         private void CargarPacientes(string filtro)
         {
-            
+            string idProvincia = ddlFiltroProvincia.SelectedValue;
+            string sexo = ddlFiltroSexo.SelectedValue;
 
-            if (string.IsNullOrWhiteSpace(filtro))
+            if (string.IsNullOrWhiteSpace(filtro) && idProvincia == "" && sexo == "")
             {
                 gvPacientes.DataSource = negocio.getTabla();
             }
             else
             {
-                gvPacientes.DataSource = negocio.buscarPacientes(filtro);
+                gvPacientes.DataSource = negocio.filtrarPacientes(filtro, idProvincia, sexo);
             }
 
             gvPacientes.DataBind();
@@ -63,6 +64,7 @@ namespace TPINT_GRUPO_8_PR3
             {
                 CargarPacientes("");
                 CargarProvincias();
+                CargarFiltroProvincias();
                
             }
         }
@@ -351,6 +353,22 @@ namespace TPINT_GRUPO_8_PR3
                 gvPacientes.PageIndex--;
                 CargarPacientes(txtBuscar.Text.Trim());
             }
+        }
+
+        private void CargarFiltroProvincias()
+        {
+            ddlFiltroProvincia.DataSource = negocio.getTablaProvincias();
+            ddlFiltroProvincia.DataTextField = "Nombre";
+            ddlFiltroProvincia.DataValueField = "idProvincia";
+            ddlFiltroProvincia.DataBind();
+
+            ddlFiltroProvincia.Items.Insert(0, new ListItem("Todas las provincias", ""));
+        }
+
+        protected void btnFiltrar_Click(object sender, EventArgs e)
+        {
+            gvPacientes.PageIndex = 0;
+            CargarPacientes(txtBuscar.Text.Trim());
         }
 
     }
