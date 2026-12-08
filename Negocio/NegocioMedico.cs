@@ -155,6 +155,11 @@ namespace Negocio
             return agregarHorarios(legajo, dias, desde, hasta) == dias.Count;
         }
 
+        public bool bajaMedico(string legajo)
+        {
+            return dao.bajaMedico(legajo) == 1;
+        }
+
         public string getUsuario (string legajo)
         {
             return dao.getUsuarioPorLegajo (legajo);

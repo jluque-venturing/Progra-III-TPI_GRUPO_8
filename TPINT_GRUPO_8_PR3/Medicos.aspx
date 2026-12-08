@@ -506,9 +506,16 @@
             <tr>
                 <td>&nbsp;</td>
                 <td>
-                    <asp:GridView ID="gvMedicos" runat="server" AutoGenerateColumns="False" ShowHeaderWhenEmpty="True" EmptyDataText="No hay médicos registrados." AllowPaging="True" PageSize="10" OnPageIndexChanging="gvMedicos_PageIndexChanging" OnSelectedIndexChanged="gvMedicos_SelectedIndexChanged">
+                    <asp:GridView ID="gvMedicos" runat="server" AutoGenerateColumns="False" ShowHeaderWhenEmpty="True" EmptyDataText="No hay médicos registrados." AllowPaging="True" PageSize="10" OnPageIndexChanging="gvMedicos_PageIndexChanging" OnSelectedIndexChanged="gvMedicos_SelectedIndexChanged" OnRowDeleting="gvMedicos_RowDeleting">
                         <Columns>
                             <asp:CommandField ShowSelectButton="True" SelectText="Seleccionar" />
+                            <asp:TemplateField HeaderText="">
+                                <ItemTemplate>
+                                    <asp:LinkButton ID="lbtnEliminar" runat="server" CommandName="Delete" Text="Eliminar"
+                                        CausesValidation="False"
+                                        OnClientClick="return confirm('¿Está seguro que desea eliminar el registro?');" />
+                                </ItemTemplate>
+                            </asp:TemplateField>
                             <asp:TemplateField HeaderText="Legajo">
                                 <ItemTemplate>
                                     <asp:Label ID="lblItLegajo" runat="server" Text='<%# Bind("Legajo") %>'></asp:Label>

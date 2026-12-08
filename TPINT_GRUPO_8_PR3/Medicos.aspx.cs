@@ -388,6 +388,44 @@ namespace TPINT_GRUPO_8_PR3
             btnModificar.Visible = modificando;
         }
 
+        protected void gvMedicos_RowDeleting(object sender, GridViewDeleteEventArgs e)
+        {
+            GridViewRow fila = gvMedicos.Rows[e.RowIndex];
+
+            string legajo = ((Label)fila.FindControl("lblItLegajo")).Text.Trim();
+
+            bool baja = negocio.bajaMedico(legajo);
+
+            // Si el médico eliminado estaba seleccionado para modificar, se limpia el formulario
+            if (ViewState["LegajoUsuario"] != null && ViewState["LegajoUsuario"].ToString().Trim() == legajo)
+            {
+                LimpiarControles();
+                ModoModificar(false);
+                ViewState["LegajoUsuario"] = null;
+                lblMedicoUsuario.Text = "Seleccione un médico en la grilla para modificar su usuario";
+            }
+
+            if (baja)
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "Se eliminó correctamente el médico";
+            }
+            else
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "No se pudo eliminar el médico";
+            }
+
+            gvMedicos.SelectedIndex = -1;
+            CargarMedicos(txtBuscar.Text.Trim());
+
+            if (gvMedicos.Rows.Count == 0 && gvMedicos.PageIndex > 0)
+            {
+                gvMedicos.PageIndex--;
+                CargarMedicos(txtBuscar.Text.Trim());
+            }
+        }
+
         protected void btnModificarUsuario_Click(object sender, EventArgs e)
         {
             lblMensajeUsuario.ForeColor = System.Drawing.Color.Red;

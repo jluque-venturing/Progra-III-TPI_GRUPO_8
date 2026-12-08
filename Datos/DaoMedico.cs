@@ -250,6 +250,13 @@ namespace Datos
             return ds.EjecutarProcedimientoAlmacenado(comando, "spEliminarHorariosMedico");
         }
 
+        public int bajaMedico(string legajo)
+        {
+            SqlCommand comando = new SqlCommand();
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spBajaMedico");
+        }
+
         public string getUsuarioPorLegajo(string legajo)
         {
             string consulta = "SELECT Usuario FROM Medicos WHERE Legajo = '" + legajo.Replace("'", "''") + "'";
