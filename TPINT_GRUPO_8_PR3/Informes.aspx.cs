@@ -37,6 +37,7 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnGenerarInformes_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid) return;
             if (txtFechaDesde.Text == "" || txtFechaHasta.Text == "")
             {
                 lblMensaje.Text = "Seleccione ambas fechas para solicitar los informes.";

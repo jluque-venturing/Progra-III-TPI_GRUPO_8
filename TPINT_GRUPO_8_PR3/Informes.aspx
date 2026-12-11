@@ -11,6 +11,18 @@
         .fila-filtros td { padding-right: 15px; padding-bottom: 8px; }
         .dato-informe { margin-bottom: 8px; }
         .mensaje-informe { display: block; margin-top: 12px; }
+        .auto-style1 {
+            width: 100%;
+        }
+        .auto-style3 {
+            width: 93px;
+        }
+        .auto-style4 {
+            width: 133px;
+        }
+        .auto-style5 {
+            width: 102px;
+        }
     </style>
 </head>
 <body>
@@ -37,6 +49,19 @@
                     </td>
                     <td>
                         <asp:Button ID="btnGenerarInformes" runat="server" Text="Generar informes" OnClick="btnGenerarInformes_Click" />
+                    </td>
+                </tr>
+            </table>
+            <table class="auto-style1">
+                <tr>
+                    <td class="auto-style3">&nbsp;</td>
+                    <td class="auto-style4">
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator1" runat="server" ControlToValidate="txtFechaDesde" Display="Dynamic" EnableClientScript="False" ErrorMessage="Ingrese fecha desde" ForeColor="Red"></asp:RequiredFieldValidator>
+                    </td>
+                    <td class="auto-style5">&nbsp;</td>
+                    <td>
+                        <asp:RequiredFieldValidator ID="RequiredFieldValidator2" runat="server" ControlToValidate="txtFechaHasta" Display="Dynamic" EnableClientScript="False" ErrorMessage="Ingrese fecha hasta" ForeColor="Red"></asp:RequiredFieldValidator>
+                        <asp:CompareValidator ID="CompareValidator1" runat="server" ControlToCompare="txtFechaDesde" ControlToValidate="txtFechaHasta" Display="Dynamic" EnableClientScript="False" ErrorMessage="La fecha hasta debe ser mayor o igual a la fecha desde" ForeColor="Red" Operator="GreaterThanEqual" Type="Date"></asp:CompareValidator>
                     </td>
                 </tr>
             </table>
