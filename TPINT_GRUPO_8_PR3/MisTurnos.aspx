@@ -68,10 +68,10 @@
                     </td>
                     <td>
                         <asp:DropDownList ID="ddlAsistencia" runat="server">
-                            <asp:ListItem Text="Todas" Value="" />
-                            <asp:ListItem Text="Pendiente" Value="Pendiente" />
-                            <asp:ListItem Text="Presente" Value="Presente" />
-                            <asp:ListItem Text="Ausente" Value="Ausente" />
+                            <asp:ListItem Text="Todos" Value="" />
+                            <asp:ListItem Text="Pendientes" Value="Pendiente" />
+                            <asp:ListItem Text="Presentes" Value="Presente" />
+                            <asp:ListItem Text="Ausentes" Value="Ausente" />
                         </asp:DropDownList>
                     </td>
                 </tr>

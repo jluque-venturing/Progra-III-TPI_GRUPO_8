@@ -14,11 +14,11 @@ namespace Negocio
             return dao.getTurnosMedico(legajo);
         }
 
-        public DataTable filtrarPorFechas(string legajo, DateTime? desde, DateTime? hasta)
+        public DataTable filtrarPorFechas(string legajo, DateTime? desde, DateTime? hasta, string estado)
         {
             string textoDesde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "";
             string textoHasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "";
-            return dao.filtrarPorFechas(legajo, textoDesde, textoHasta);
+            return dao.filtrarPorFechas(legajo, textoDesde, textoHasta, estado);
         }
 
         public bool agregarTurno(Turno t)

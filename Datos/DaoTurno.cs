@@ -32,7 +32,7 @@ namespace Datos
             return ds.ObtenerTabla("Turnos", consulta);
         }
 
-        public DataTable filtrarPorFechas(string legajo, string desde, string hasta)
+        public DataTable filtrarPorFechas(string legajo, string desde, string hasta, string estado)
         {
             string consulta = @"
         SELECT
@@ -57,6 +57,10 @@ namespace Datos
             if (hasta != "")
             {
                 consulta += " AND T.Fecha <= '" + hasta + "'";
+            }
+            if (estado != "")
+            {
+                consulta += " AND T.Estado = '" + estado.Replace("'", "''") + "'";
             }
 
             return ds.ObtenerTabla("Turnos", consulta);

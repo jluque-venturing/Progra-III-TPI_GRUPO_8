@@ -56,11 +56,16 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
+            gvMisTurnos.PageIndex = 0;
+            CargarTurnos();
+        }
+
+        private void CargarTurnos()
+        {
             Usuario u = (Usuario)Session["usuario"];
             NegocioTurno negocioTurno = new NegocioTurno();
 
-            gvMisTurnos.PageIndex = 0;
-            gvMisTurnos.DataSource = negocioTurno.filtrarPorFechas(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta));
+            gvMisTurnos.DataSource = negocioTurno.filtrarPorFechas(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlAsistencia.SelectedValue);
             gvMisTurnos.DataBind();
         }
 
