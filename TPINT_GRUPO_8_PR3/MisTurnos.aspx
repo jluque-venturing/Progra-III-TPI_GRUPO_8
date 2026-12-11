@@ -105,7 +105,9 @@
                             EmptyDataText="No tiene ningún turno asignado."
                             AllowPaging="True"
                             PageSize="5"
-                            OnPageIndexChanging="gvMisTurnos_PageIndexChanging">
+                            OnPageIndexChanging="gvMisTurnos_PageIndexChanging"
+                            OnRowEditing="gvMisTurnos_RowEditing"
+                            OnRowCancelingEdit="gvMisTurnos_RowCancelingEdit">
 
                             <Columns>
 

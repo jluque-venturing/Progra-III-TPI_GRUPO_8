@@ -69,6 +69,18 @@ namespace TPINT_GRUPO_8_PR3
             gvMisTurnos.DataBind();
         }
 
+        protected void gvMisTurnos_RowEditing(object sender, GridViewEditEventArgs e)
+        {
+            gvMisTurnos.EditIndex = e.NewEditIndex;
+            CargarTurnos();
+        }
+
+        protected void gvMisTurnos_RowCancelingEdit(object sender, GridViewCancelEditEventArgs e)
+        {
+            gvMisTurnos.EditIndex = -1;
+            CargarTurnos();
+        }
+
         private DateTime? LeerFecha(TextBox txt)
         {
             DateTime fecha;
