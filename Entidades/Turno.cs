@@ -4,7 +4,7 @@ namespace Entidades
 {
     public class Turno
     {
-        private int idTurno;
+        private string idTurno;
         private string legajo;
         private string dniPaciente;
         private string idPaciente;
@@ -17,12 +17,12 @@ namespace Entidades
         {
         }
 
-        public int getIdTurno()
+        public string getIdTurno()
         {
             return idTurno;
         }
 
-        public void setIdTurno(int idTurno)
+        public void setIdTurno(string idTurno)
         {
             this.idTurno = idTurno;
         }

@@ -72,14 +72,14 @@ namespace Datos
         public bool existeTurno (Turno t)
         {
             string consulta = "SELECT IdTurno FROM Turnos WHERE Legajo = '" + t.getLegajo().Replace("'", "''") +
-                "' AND Fecha = '" + t.getFecha().ToString("yyyy-MM-dd") + " ' AND Hora = '" + t.getHora().ToString("00") + ":00:00'";
+                "' AND Fecha = '" + t.getFecha().ToString("yyyy-MM-dd") + "' AND Hora = '" + t.getHora().ToString("00") + ":00:00'";
 
             return ds.existe(consulta);
         }
 
         private string generarIdTurno()
         {
-            string consulta = "SELECT ISNULL(SUBSTRING(IdTurno, 4, 5) AS INT )), 0) + 1 AS Siguiente FROM Turnos";
+            string consulta = "SELECT ISNULL(MAX(CAST(SUBSTRING(IdTurno, 4, 5) AS INT)), 0) + 1 AS Siguiente FROM Turnos";
             DataTable tabla = ds.ObtenerTabla("Turnos", consulta);
             int siguiente = Convert.ToInt32(tabla.Rows[0]["Siguiente"]);
             return "TUR" + siguiente.ToString("D5");
