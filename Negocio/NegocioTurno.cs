@@ -32,5 +32,10 @@ namespace Negocio
 
             return filas == 1;
         }
+
+        public bool cargarAsistencia(Turno t)
+        {
+            return dao.cargarAsistencia(t) == 1;
+        }
     }
 }

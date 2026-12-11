@@ -106,5 +106,20 @@ namespace Datos
             ArmarParametrosTurnoAgregar(ref comando, t);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarTurno");
         }
+
+        private void ArmarParametrosAsistencia(ref SqlCommand comando, Turno t)
+        {
+            comando.Parameters.Add("@IdTurno", SqlDbType.Char, 8).Value = t.getIdTurno();
+            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = t.getAsistencia();
+            comando.Parameters.Add("@Observacion", SqlDbType.VarChar, 500).Value =
+                string.IsNullOrWhiteSpace(t.getObservacion()) ? (object)DBNull.Value : t.getObservacion();
+        }
+
+        public int cargarAsistencia(Turno t)
+        {
+            SqlCommand comando = new SqlCommand();
+            ArmarParametrosAsistencia(ref comando, t);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spCargarAsistencia");
+        }
     }
 }
