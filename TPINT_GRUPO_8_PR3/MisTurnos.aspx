@@ -135,6 +135,13 @@
                                         <asp:Label ID="lblEstado" runat="server"
                                             Text='<%# Eval("estado") %>'></asp:Label>
                                     </ItemTemplate>
+                                    <EditItemTemplate>
+                                        <asp:DropDownList ID="ddlEditAsistencia" runat="server"
+                                            SelectedValue='<%# Eval("estado").ToString() == "Ausente" ? "Ausente" : "Presente" %>'>
+                                            <asp:ListItem Text="Presente" Value="Presente" />
+                                            <asp:ListItem Text="Ausente" Value="Ausente" />
+                                        </asp:DropDownList>
+                                    </EditItemTemplate>
                                 </asp:TemplateField>
 
                                 <asp:TemplateField HeaderText="Observación">
@@ -142,7 +149,14 @@
                                         <asp:Label ID="lblObservacion" runat="server"
                                             Text='<%# Eval("observacion") %>'></asp:Label>
                                     </ItemTemplate>
+                                    <EditItemTemplate>
+                                        <asp:TextBox ID="txtEditObservacion" runat="server" TextMode="MultiLine"
+                                            Rows="3" Width="220px" Text='<%# Bind("observacion") %>'></asp:TextBox>
+                                    </EditItemTemplate>
                                 </asp:TemplateField>
+
+                                <asp:CommandField ShowEditButton="True" EditText="Editar"
+                                    UpdateText="Guardar" CancelText="Cancelar" />
 
                             </Columns>
 
