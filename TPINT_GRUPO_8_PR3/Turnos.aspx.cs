@@ -125,6 +125,16 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnAsignar_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid)
+                return;
+
+            if (ViewState["IdPaciente"] == null)
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "Busque un paciente antes de asignar el turno";
+                return;
+            }
+
             Turno t = new Turno();
             t.setLegajo(ddlMedico.SelectedValue);
             t.setIdPaciente(ViewState["IdPaciente"].ToString());

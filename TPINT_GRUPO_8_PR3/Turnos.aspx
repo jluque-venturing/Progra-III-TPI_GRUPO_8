@@ -51,6 +51,9 @@
                     <asp:DropDownList ID="ddlEspecialidad" runat="server" AppendDataBoundItems="True" AutoPostBack="True" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged">
                         <asp:ListItem Text="-- Seleccionar --" Value="0"/>
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvEspecialidad" runat="server" ControlToValidate="ddlEspecialidad" InitialValue="0"
+                        ValidationGroup="AsignarTurno" ErrorMessage="Seleccione una especialidad" ForeColor="Red" Display="Dynamic">
+                    </asp:RequiredFieldValidator>
                 </td>
 
                 <td>&nbsp;</td>
@@ -67,6 +70,9 @@
                     <asp:DropDownList ID="ddlMedico" runat="server">
                         <asp:ListItem Text="-- Seleccionar --" Value="0"/>
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvMedico" runat="server" ControlToValidate="ddlMedico" InitialValue="0"
+                        ValidationGroup="AsignarTurno" ErrorMessage="Seleccione un médico" ForeColor="Red" Display="Dynamic">
+                    </asp:RequiredFieldValidator>
                 </td>
 
                 <td>&nbsp;</td>
@@ -83,6 +89,9 @@
                     <asp:TextBox ID="txtFecha" runat="server"
                         TextMode="Date" AutoPostBack="True" OnTextChanged="txtFecha_TextChanged">
                     </asp:TextBox>
+                    <asp:RequiredFieldValidator ID="rfvFecha" runat="server" ControlToValidate="txtFecha"
+                        ValidationGroup="AsignarTurno" ErrorMessage="Seleccione una fecha" ForeColor="Red" Display="Dynamic">
+                    </asp:RequiredFieldValidator>
                 </td>
 
                 <td>
@@ -101,6 +110,9 @@
                     <asp:DropDownList ID="ddlHorario" runat="server">
                         <asp:ListItem Text="-- Seleccionar --" Value="0"/>
                     </asp:DropDownList>
+                    <asp:RequiredFieldValidator ID="rfvHorario" runat="server" ControlToValidate="ddlHorario" InitialValue="0"
+                        ValidationGroup="AsignarTurno" ErrorMessage="Seleccione un horario" ForeColor="Red" Display="Dynamic">
+                    </asp:RequiredFieldValidator>
                 </td>
 
                 <td>&nbsp;</td>
@@ -173,7 +185,7 @@
             <tr>
                 <td>
                     <asp:Button ID="btnAsignar" runat="server"
-                        Text="Asignar Turno" OnClick="btnAsignar_Click" />
+                        Text="Asignar Turno" ValidationGroup="AsignarTurno" OnClick="btnAsignar_Click" />
                 </td>
             </tr>
 
