@@ -121,5 +121,44 @@ namespace Datos
             ArmarParametrosAsistencia(ref comando, t);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spCargarAsistencia");
         }
+
+        /*
+             Este codigo:
+         Busca los apellidos de los pacientes o de los medicos. 
+         Usa LIKE para las coincidencias parciales. 
+         Medico:
+         Recupera la especialidad.
+         Paciente: 
+         Recupera la fecha y la hora del turno.
+         Devuelve los nombres de las columnas del GridView.
+        */
+        public DataTable buscarTurnos(string texto)
+        {
+            texto = texto.Replace("'", "''");
+
+            string consulta = @"
+        SELECT
+            T.IdTurno AS IdTurno,
+            E.Nombre AS Especialidad,
+            M.Apellido + ', ' + M.Nombre AS Medico,
+            P.Apellido + ', ' + P.Nombre AS Paciente,
+            T.Fecha AS Fecha,
+            T.Hora AS Horario
+        FROM Turnos T
+        INNER JOIN Pacientes P
+            ON T.IdPaciente = P.IdPaciente
+        INNER JOIN Medicos M
+            ON T.Legajo = M.Legajo
+        INNER JOIN Especialidades E
+            ON M.IdEspecialidad = E.IdEspecialidad
+        WHERE T.Activo = 1
+        AND (
+            P.Apellido LIKE '%" + texto + @"%'
+            OR M.Apellido LIKE '%" + texto + @"%'
+        )
+        ORDER BY T.Fecha, T.Hora";
+
+            return ds.ObtenerTabla("Turnos", consulta);
+        }
     }
 }

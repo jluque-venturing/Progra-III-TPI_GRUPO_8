@@ -37,5 +37,13 @@ namespace Negocio
         {
             return dao.cargarAsistencia(t) == 1;
         }
+
+        /*
+            Este metodo se comunica con la capa de presentacion de DaoTurno.
+         */
+        public DataTable buscarTurnos(string texto)
+        {
+            return dao.buscarTurnos(texto);
+        }
     }
 }

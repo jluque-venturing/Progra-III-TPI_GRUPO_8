@@ -12,6 +12,8 @@ namespace TPINT_GRUPO_8_PR3
 {
     public partial class Turnos : System.Web.UI.Page
     {
+        // Verifica que el usuario tenga una sesión iniciada y sea administrador.
+        // En la primera carga muestra los turnos y carga las especialidades.
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario u = (Usuario)Session["usuario"];
@@ -37,35 +39,45 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        // Controla el cambio de página del GridView y vuelve a cargar los resultados.
         protected void gvTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvTurnos.PageIndex = e.NewPageIndex;
             cargarGvTurnos();
         }
 
+        // Ejecuta la búsqueda de turnos utilizando el texto ingresado.
+        // Si el campo está vacío, muestra todos los turnos activos.
         private void cargarGvTurnos()
         {
-            DataTable dt = new DataTable();
-            dt.Columns.Add("IdTurno");
-            dt.Columns.Add("Especialidad");
-            dt.Columns.Add("Medico");
-            dt.Columns.Add("Paciente");
-            dt.Columns.Add("Fecha");
-            dt.Columns.Add("Horario");
+            NegocioTurno negocioTurno = new NegocioTurno();
+
+            DataTable dt = negocioTurno.buscarTurnos(txtBuscarTurno.Text.Trim());
 
             gvTurnos.DataSource = dt;
             gvTurnos.DataBind();
         }
 
+        // Ejecuta la búsqueda cuando el usuario presiona el botón Buscar.
+        // Vuelve a la primera página para evitar mostrar una página inexistente.
+        protected void btnFiltrar_Click(object sender, EventArgs e)
+        {
+            gvTurnos.PageIndex = 0;
+            cargarGvTurnos();
+        }
+
+        // Obtiene las especialidades disponibles y las carga en el DropDownList.
         private void cargarEspecialidades()
         {
             NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
+
             ddlEspecialidad.DataSource = negocioEspecialidad.getTabla();
             ddlEspecialidad.DataTextField = "Nombre";
             ddlEspecialidad.DataValueField = "IdEspecialidad";
             ddlEspecialidad.DataBind();
         }
 
+        // Actualiza la lista de médicos según la especialidad seleccionada.
         protected void ddlEspecialidad_SelectedIndexChanged(object sender, EventArgs e)
         {
             ddlMedico.Items.Clear();
@@ -83,6 +95,7 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        // Limpia los horarios y carga los disponibles para el médico y la fecha seleccionados.
         protected void txtFecha_TextChanged(object sender, EventArgs e)
         {
             ddlHorario.Items.Clear();
@@ -91,10 +104,12 @@ namespace TPINT_GRUPO_8_PR3
             if (!ValidarFecha()) return;
 
             NegocioMedico negocioMedico = new NegocioMedico();
+
             foreach (string hora in negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, DateTime.Parse(txtFecha.Text)))
                 ddlHorario.Items.Add(new ListItem(hora, hora));
         }
 
+        // Busca un paciente por su DNI y verifica que exista y esté activo.
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
             ViewState["IdPaciente"] = null;
@@ -123,6 +138,7 @@ namespace TPINT_GRUPO_8_PR3
             lblPaciente.Text = p.getApellido() + ", " + p.getNombre();
         }
 
+        // Valida los datos ingresados y solicita la asignación del turno.
         protected void btnAsignar_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid)
@@ -142,6 +158,7 @@ namespace TPINT_GRUPO_8_PR3
             t.setHora(TimeSpan.Parse(ddlHorario.SelectedValue).Hours);
 
             NegocioTurno negocioTurno = new NegocioTurno();
+
             if (negocioTurno.agregarTurno(t))
             {
                 LimpiarControles();
@@ -155,6 +172,7 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        // Restablece los controles del formulario después de asignar un turno.
         private void LimpiarControles()
         {
             ddlEspecialidad.SelectedIndex = 0;
@@ -170,11 +188,14 @@ namespace TPINT_GRUPO_8_PR3
             lblPaciente.Text = "Ingrese un DNI para buscar al paciente";
         }
 
+        // Comprueba que la fecha sea válida, no sea anterior al día actual
+        // y que el médico seleccionado atienda ese día.
         private bool ValidarFecha()
         {
             lblMensajeFecha.Text = "";
 
             DateTime fecha;
+
             if (!DateTime.TryParse(txtFecha.Text, out fecha))
             {
                 lblMensajeFecha.Text = "Seleccione una fecha";
@@ -194,9 +215,10 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             NegocioMedico negocioMedico = new NegocioMedico();
+
             if (!negocioMedico.atiendeElDia(ddlMedico.SelectedValue, fecha))
             {
-                lblMensajeFecha.Text = "El médico no atiende los días " +negocioMedico.nombreDelDia(fecha);
+                lblMensajeFecha.Text = "El médico no atiende los días " + negocioMedico.nombreDelDia(fecha);
                 return false;
             }
 
