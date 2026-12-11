@@ -173,7 +173,7 @@
             <tr>
                 <td>
                     <asp:Button ID="btnAsignar" runat="server"
-                        Text="Asignar Turno" />
+                        Text="Asignar Turno" OnClick="btnAsignar_Click" />
                 </td>
             </tr>
 

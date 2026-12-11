@@ -123,6 +123,43 @@ namespace TPINT_GRUPO_8_PR3
             lblPaciente.Text = p.getApellido() + ", " + p.getNombre();
         }
 
+        protected void btnAsignar_Click(object sender, EventArgs e)
+        {
+            Turno t = new Turno();
+            t.setLegajo(ddlMedico.SelectedValue);
+            t.setIdPaciente(ViewState["IdPaciente"].ToString());
+            t.setFecha(DateTime.Parse(txtFecha.Text));
+            t.setHora(TimeSpan.Parse(ddlHorario.SelectedValue).Hours);
+
+            NegocioTurno negocioTurno = new NegocioTurno();
+            if (negocioTurno.agregarTurno(t))
+            {
+                LimpiarControles();
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
+                lblMensaje.Text = "Se asignó el turno correctamente";
+            }
+            else
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "El médico ya tiene un turno en ese horario";
+            }
+        }
+
+        private void LimpiarControles()
+        {
+            ddlEspecialidad.SelectedIndex = 0;
+            ddlMedico.Items.Clear();
+            ddlMedico.Items.Add(new ListItem("-- Seleccionar --", "0"));
+            txtFecha.Text = "";
+            lblMensajeFecha.Text = "";
+            ddlHorario.Items.Clear();
+            ddlHorario.Items.Add(new ListItem("-- Seleccionar --", "0"));
+            txtDNI.Text = "";
+            ViewState["IdPaciente"] = null;
+            lblPaciente.ForeColor = System.Drawing.Color.Black;
+            lblPaciente.Text = "Ingrese un DNI para buscar al paciente";
+        }
+
         private bool ValidarFecha()
         {
             lblMensajeFecha.Text = "";
