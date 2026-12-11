@@ -99,15 +99,22 @@
                 <tr>
                     <td class="auto-style1"></td>
                     <td class="auto-style1">
+
+                        <asp:Label ID="lblMensajeAsistencia" runat="server"
+                            ForeColor="Red"></asp:Label>
+                        <br />
+
                         <asp:GridView ID="gvMisTurnos" runat="server"
                             AutoGenerateColumns="False"
+                            DataKeyNames="idTurno"
                             ShowHeaderWhenEmpty="True"
                             EmptyDataText="No tiene ningún turno asignado."
                             AllowPaging="True"
                             PageSize="5"
                             OnPageIndexChanging="gvMisTurnos_PageIndexChanging"
                             OnRowEditing="gvMisTurnos_RowEditing"
-                            OnRowCancelingEdit="gvMisTurnos_RowCancelingEdit">
+                            OnRowCancelingEdit="gvMisTurnos_RowCancelingEdit"
+                            OnRowUpdating="gvMisTurnos_RowUpdating">
 
                             <Columns>
 
