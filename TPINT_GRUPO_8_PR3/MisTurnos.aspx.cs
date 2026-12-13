@@ -94,6 +94,7 @@ namespace TPINT_GRUPO_8_PR3
         protected void gvMisTurnos_RowUpdating(object sender, GridViewUpdateEventArgs e)
         {
             e.Cancel = true;
+            lblMensajeAsistencia.ForeColor = System.Drawing.Color.Red;
 
             GridViewRow fila = gvMisTurnos.Rows[e.RowIndex];
 
@@ -120,7 +121,8 @@ namespace TPINT_GRUPO_8_PR3
             if (negocioTurno.cargarAsistencia(turno))
             {
                 gvMisTurnos.EditIndex = -1;
-                lblMensajeAsistencia.Text = "";
+                lblMensajeAsistencia.ForeColor = System.Drawing.Color.Green;
+                lblMensajeAsistencia.Text = "Se actualizó correctamente";
                 CargarTurnos();
             }
             else
@@ -141,14 +143,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void gvMisTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
-            Usuario u = (Usuario)Session["usuario"];
-
             gvMisTurnos.PageIndex = e.NewPageIndex;
-
-            NegocioTurno negocioTurno = new NegocioTurno();
-
-            gvMisTurnos.DataSource = negocioTurno.getTurnosMedico(u.Legajo);
-            gvMisTurnos.DataBind();
+            CargarTurnos();
         }
     }
 }
