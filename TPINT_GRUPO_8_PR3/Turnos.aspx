@@ -319,7 +319,7 @@
                                 HeaderText="Paciente" />
 
                             <asp:BoundField DataField="Fecha"
-                                HeaderText="Fecha" />
+                                HeaderText="Fecha" DataFormatString="{0:dd/MM/yyyy}" />
 
                             <asp:BoundField DataField="Horario"
                                 HeaderText="Horario" />
