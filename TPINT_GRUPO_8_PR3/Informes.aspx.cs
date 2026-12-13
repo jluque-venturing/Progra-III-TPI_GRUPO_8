@@ -1,4 +1,5 @@
 using Entidades;
+using Negocio;
 using System;
 using System.Data;
 using System.Web.UI;
@@ -60,7 +61,26 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            lblMensaje.Text = "Período seleccionado. Falta conectar los informes con los datos de la clínica.";
+            lblMensaje.Text = "";
+            MostrarPorcentajes(fechaDesde, fechaHasta);
+        }
+
+        private void MostrarPorcentajes(DateTime desde, DateTime hasta)
+        {
+            NegocioInforme negocioInforme = new NegocioInforme();
+            DataRow fila = negocioInforme.getAsistencia(desde, hasta).Rows[0];
+
+            lblTotal.Text = fila["TotalAtendidos"].ToString();
+
+            if (fila["PorcentajePresentes"] == DBNull.Value)
+            {
+                lblPorcentajePresentes.Text = "-- %";
+                lblPorcentajeAusentes.Text = "-- %";
+                return;
+            }
+
+            lblPorcentajePresentes.Text = Convert.ToDecimal(fila["PorcentajePresentes"]).ToString("0.00") + " % (" + fila["Presentes"] + ")";
+            lblPorcentajeAusentes.Text = Convert.ToDecimal(fila["PorcentajeAusentes"]).ToString("0.00") + " % (" + fila["Ausentes"] + ")";
         }
     }
 }

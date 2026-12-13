@@ -70,6 +70,10 @@
             <div class="seccion-informe">
                 <h3>Informe 1: Porcentajes de asistencia</h3>
                 <div class="dato-informe">
+                    <asp:Label ID="lblTituloTotal" runat="server" Text="Total de turnos atendidos: " />
+                    <asp:Label ID="lblTotal" runat="server" Text="--" />
+                </div>
+                <div class="dato-informe">
                     <asp:Label ID="lblTituloPorcentajePresentes" runat="server" Text="Porcentaje de presentes: " />
                     <asp:Label ID="lblPorcentajePresentes" runat="server" Text="-- %" />
                 </div>
