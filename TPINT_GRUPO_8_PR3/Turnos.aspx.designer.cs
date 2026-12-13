@@ -276,6 +276,33 @@ namespace TPINT_GRUPO_8_PR3
         protected global::System.Web.UI.WebControls.TextBox txtBuscarTurno;
 
         /// <summary>
+        /// Control lblFiltroEspecialidad.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblFiltroEspecialidad;
+
+        /// <summary>
+        /// Control ddlFiltroEspecialidad.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.DropDownList ddlFiltroEspecialidad;
+
+        /// <summary>
+        /// Control cvFechas.
+        /// </summary>
+        /// <remarks>
+        /// Campo generado automáticamente.
+        /// Para modificarlo, mueva la declaración del campo del archivo del diseñador al archivo de código subyacente.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.CompareValidator cvFechas;
+
+        /// <summary>
         /// Control btnFiltrar.
         /// </summary>
         /// <remarks>

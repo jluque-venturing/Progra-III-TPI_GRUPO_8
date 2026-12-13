@@ -160,5 +160,48 @@ namespace Datos
 
             return ds.ObtenerTabla("Turnos", consulta);
         }
+
+        public DataTable filtrarTurnos(string texto, string desde, string hasta, string idEspecialidad)
+        {
+            texto = texto.Replace("'", "''");
+
+            string consulta = @"
+        SELECT
+            T.IdTurno AS IdTurno,
+            E.Nombre AS Especialidad,
+            M.Apellido + ', ' + M.Nombre AS Medico,
+            P.Apellido + ', ' + P.Nombre AS Paciente,
+            T.Fecha AS Fecha,
+            T.Hora AS Horario
+        FROM Turnos T
+        INNER JOIN Pacientes P
+            ON T.IdPaciente = P.IdPaciente
+        INNER JOIN Medicos M
+            ON T.Legajo = M.Legajo
+        INNER JOIN Especialidades E
+            ON M.IdEspecialidad = E.IdEspecialidad
+        WHERE T.Activo = 1
+        AND (
+            P.Apellido LIKE '%" + texto + @"%'
+            OR M.Apellido LIKE '%" + texto + @"%'
+        )";
+
+            if (desde != "")
+            {
+                consulta += " AND T.Fecha >= '" + desde + "'";
+            }
+            if (hasta != "")
+            {
+                consulta += " AND T.Fecha <= '" + hasta + "'";
+            }
+            if (idEspecialidad != "")
+            {
+                consulta += " AND M.IdEspecialidad = '" + idEspecialidad.Replace("'", "''") + "'";
+            }
+
+            consulta += " ORDER BY T.Fecha, T.Hora";
+
+            return ds.ObtenerTabla("Turnos", consulta);
+        }
     }
 }

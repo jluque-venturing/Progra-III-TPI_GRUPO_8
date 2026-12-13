@@ -34,6 +34,7 @@ namespace TPINT_GRUPO_8_PR3
 
             if (!IsPostBack)
             {
+                cargarFiltroEspecialidades();
                 cargarGvTurnos();
                 cargarEspecialidades();
             }
@@ -52,7 +53,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             NegocioTurno negocioTurno = new NegocioTurno();
 
-            DataTable dt = negocioTurno.buscarTurnos(txtBuscarTurno.Text.Trim());
+            DataTable dt = negocioTurno.filtrarTurnos(txtBuscarTurno.Text.Trim(), LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlFiltroEspecialidad.SelectedValue);
 
             gvTurnos.DataSource = dt;
             gvTurnos.DataBind();
@@ -64,6 +65,32 @@ namespace TPINT_GRUPO_8_PR3
         {
             gvTurnos.PageIndex = 0;
             cargarGvTurnos();
+        }
+
+        protected void btnAplicarFiltro_Click(object sender, EventArgs e)
+        {
+            if (!Page.IsValid)
+                return;
+
+            gvTurnos.PageIndex = 0;
+            cargarGvTurnos();
+        }
+
+        private void cargarFiltroEspecialidades()
+        {
+            NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
+            ddlFiltroEspecialidad.DataSource = negocioEspecialidad.getTabla();
+            ddlFiltroEspecialidad.DataTextField = "Nombre";
+            ddlFiltroEspecialidad.DataValueField = "IdEspecialidad";
+            ddlFiltroEspecialidad.DataBind();
+        }
+
+        private DateTime? LeerFecha(TextBox txt)
+        {
+            DateTime fecha;
+            if (DateTime.TryParse(txt.Text, out fecha))
+                return fecha;
+            return null;
         }
 
         // Obtiene las especialidades disponibles y las carga en el DropDownList.

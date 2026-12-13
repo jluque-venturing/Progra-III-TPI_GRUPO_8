@@ -45,5 +45,12 @@ namespace Negocio
         {
             return dao.buscarTurnos(texto);
         }
+
+        public DataTable filtrarTurnos(string texto, DateTime? desde, DateTime? hasta, string idEspecialidad)
+        {
+            string textoDesde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "";
+            string textoHasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "";
+            return dao.filtrarTurnos(texto, textoDesde, textoHasta, idEspecialidad);
+        }
     }
 }

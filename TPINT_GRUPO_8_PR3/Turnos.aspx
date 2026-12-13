@@ -234,6 +234,22 @@
 
             <tr>
                 <td class="auto-style2">
+                    <asp:Label ID="lblFiltroEspecialidad" runat="server"
+                        Text="Especialidad">
+                    </asp:Label>
+                </td>
+
+                <td class="auto-style3">
+                    <asp:DropDownList ID="ddlFiltroEspecialidad" runat="server" AppendDataBoundItems="True">
+                        <asp:ListItem Text="Todas" Value="" />
+                    </asp:DropDownList>
+                </td>
+
+                <td>&nbsp;</td>
+            </tr>
+
+            <tr>
+                <td class="auto-style2">
                     <asp:Label ID="lblFechaDesde" runat="server"
                         Text="Fecha desde">
                     </asp:Label>
@@ -259,11 +275,15 @@
                     <asp:TextBox ID="txtFechaHasta" runat="server"
                         TextMode="Date">
                     </asp:TextBox>
+                    <asp:CompareValidator ID="cvFechas" runat="server" ControlToValidate="txtFechaHasta"
+                        ControlToCompare="txtFechaDesde" Operator="GreaterThanEqual" Type="Date"
+                        ErrorMessage="La fecha hasta debe ser mayor o igual a la fecha desde."
+                        ForeColor="Red" Display="Dynamic" ValidationGroup="FiltrarTurnos" />
                 </td>
 
                 <td>
                     <asp:Button ID="btnAplicarFiltro" runat="server"
-                        Text="Filtrar" />
+                        Text="Filtrar" ValidationGroup="FiltrarTurnos" OnClick="btnAplicarFiltro_Click" />
                 </td>
             </tr>
 
