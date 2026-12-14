@@ -60,28 +60,22 @@ namespace Datos
         /*
             Este codigo:
             Consulta los turnos activos dentro de un rango de fechas y los agrupa por especialidad,
-            calculando la cantidad de turnos y el porcentaje que representa cada una sobre el total. 
+            calculando la cantidad de turnos de cada una. El porcentaje se calcula en NegocioInforme.
             Luego, usa parametros para filtrar las fechas y devolver los resultados en tabla.
          */
         public DataTable getTurnosPorEspecialidad(DateTime desde, DateTime hasta)
         {
             string consulta = @"
-        SELECT
-            E.Nombre AS Especialidad,
-            COUNT(*) AS Cantidad,
-            CAST(
-                COUNT(*) * 100.0 / SUM(COUNT(*)) OVER()
-                AS DECIMAL(5, 2)
-            ) AS Porcentaje
-        FROM Turnos T
-        INNER JOIN Medicos M
-            ON T.Legajo = M.Legajo
-        INNER JOIN Especialidades E
-            ON M.IdEspecialidad = E.IdEspecialidad
-        WHERE T.Activo = 1
-          AND T.Fecha BETWEEN @Desde AND @Hasta
-        GROUP BY E.IdEspecialidad, E.Nombre
-        ORDER BY E.Nombre";
+                SELECT
+                    E.Nombre AS Especialidad,
+                    COUNT(*) AS Cantidad
+                FROM Turnos T
+                INNER JOIN Medicos M ON M.Legajo = T.Legajo
+                INNER JOIN Especialidades E ON E.IdEspecialidad = M.IdEspecialidad
+                WHERE T.Activo = 1
+                  AND T.Fecha BETWEEN @Desde AND @Hasta
+                GROUP BY E.IdEspecialidad, E.Nombre
+                ORDER BY E.Nombre";
 
             SqlCommand comando = new SqlCommand(consulta);
             comando.Parameters.Add("@Desde", SqlDbType.Date).Value = desde;
@@ -89,5 +83,5 @@ namespace Datos
 
             return ds.ObtenerTabla("TurnosPorEspecialidad", comando);
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

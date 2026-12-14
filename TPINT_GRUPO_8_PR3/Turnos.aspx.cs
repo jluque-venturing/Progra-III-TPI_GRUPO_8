@@ -40,6 +40,12 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
+        {
+            Session["usuario"] = null;
+            Response.Redirect("Login.aspx");
+        }
+
         // Controla el cambio de página del GridView y vuelve a cargar los resultados.
         protected void gvTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
@@ -53,7 +59,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             NegocioTurno negocioTurno = new NegocioTurno();
 
-            DataTable dt = negocioTurno.filtrarTurnos(txtBuscarTurno.Text.Trim(), LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlFiltroEspecialidad.SelectedValue);
+            DataTable dt = negocioTurno.filtrarTurnosDeTodosLosMedicos(txtBuscarTurno.Text.Trim(), LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlFiltroEspecialidad.SelectedValue);
 
             gvTurnos.DataSource = dt;
             gvTurnos.DataBind();
@@ -207,7 +213,7 @@ namespace TPINT_GRUPO_8_PR3
 
             NegocioTurno negocioTurno = new NegocioTurno();
 
-            if (negocioTurno.agregarTurno(t))
+            if (negocioTurno.agregarTurnoSiEstaLibre(t))
             {
                 LimpiarControles();
                 lblMensaje.ForeColor = System.Drawing.Color.Green;

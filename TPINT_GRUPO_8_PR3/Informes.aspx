@@ -51,6 +51,8 @@
             <asp:Label ID="lblUsuario" runat="server"></asp:Label>
             <h2>Pantalla de informes</h2>
             <asp:HyperLink ID="hlInicioAdmin" runat="server" NavigateUrl="~/InicioAdmin.aspx">Volver al menú del administrador</asp:HyperLink>
+            &nbsp;
+            <asp:LinkButton ID="lbtnCerrarSesion" runat="server" CausesValidation="False" OnClick="lbtnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
 
             <h3>Seleccionar período</h3>
             <table>
@@ -105,7 +107,7 @@
 
             <div class="seccion-informe">
                 <h3>Informe 2: Presentes</h3>
-                <asp:GridView ID="gvPresentes" runat="server" AutoGenerateColumns="True"
+                <asp:GridView ID="gvPresentes" runat="server" AutoGenerateColumns="True" AllowPaging="True" PageSize="10" OnPageIndexChanging="gvPresentes_PageIndexChanging"
                     CssClass="tabla-informe" EmptyDataText="Sin datos cargados para el período seleccionado."
                     BorderWidth="1px" CellPadding="5" />
             </div>
@@ -116,14 +118,14 @@
                     <asp:Label ID="lblEspecialidadMasTurnos" runat="server"
                         Text="Especialidad con más turnos: --" />
                 </div>
-                <asp:GridView ID="gvTurnosPorEspecialidad" runat="server" AutoGenerateColumns="True"
+                <asp:GridView ID="gvTurnosPorEspecialidad" runat="server" AutoGenerateColumns="True" AllowPaging="True" PageSize="10" OnPageIndexChanging="gvTurnosPorEspecialidad_PageIndexChanging"
                     CssClass="tabla-informe" EmptyDataText="Sin datos cargados para el período seleccionado."
                     BorderWidth="1px" CellPadding="5" />
             </div>
 
             <div class="seccion-informe">
                 <h3>Informe 3: Ausentes</h3>
-                <asp:GridView ID="gvAusentes" runat="server" AutoGenerateColumns="True"
+                <asp:GridView ID="gvAusentes" runat="server" AutoGenerateColumns="True" AllowPaging="True" PageSize="10" OnPageIndexChanging="gvAusentes_PageIndexChanging"
                     CssClass="tabla-informe" EmptyDataText="Sin datos cargados para el período seleccionado."
                     BorderWidth="1px" CellPadding="5" />
             </div>

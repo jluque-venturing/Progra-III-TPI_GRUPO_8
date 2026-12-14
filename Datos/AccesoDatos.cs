@@ -76,20 +76,7 @@ namespace Datos
             FilasCambiadas = cmd.ExecuteNonQuery();
             Conexion.Close();
             return FilasCambiadas;
-        }
-
-        public Boolean existe(String consulta)
-        {
-            Boolean estado = false;
-            SqlConnection Conexion = ObtenerConexion();
-            SqlCommand cmd = new SqlCommand(consulta, Conexion);
-            SqlDataReader datos = cmd.ExecuteReader();
-            if (datos.Read())
-            {
-                estado = true;
-            }
-            return estado;
-        }
+        }    
 
         public Boolean existe(SqlCommand Comando)
         {
@@ -105,5 +92,5 @@ namespace Datos
             Conexion.Close();
             return estado;
         }
-    }
+    }//daina es capaz de leer esto :3
 }

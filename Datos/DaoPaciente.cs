@@ -101,14 +101,14 @@ namespace Datos
         public int agregarPaciente(Paciente p)
         {
             SqlCommand comando = new SqlCommand();
-            armarParametrosAgregar(ref comando, p);
+            armarParametrosAgregar(comando, p);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarPaciente");
         }
 
         public int modificarPaciente(Paciente p)
         {
             SqlCommand comando =new SqlCommand();
-            armarParametrosModificar(ref comando, p);
+            armarParametrosModificar(comando, p);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarPaciente");
         }
 
@@ -119,7 +119,7 @@ namespace Datos
             return ds.EjecutarProcedimientoAlmacenado(comando, "spBajaPaciente");
         }
 
-        private void armarParametrosAgregar(ref SqlCommand comando, Paciente p)
+        private void armarParametrosAgregar(SqlCommand comando, Paciente p)
         {
             comando.Parameters.Add("@IdPaciente", SqlDbType.Char, 8).Value = p.getIdPaciente();
             comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = p.getDni();
@@ -134,7 +134,7 @@ namespace Datos
             comando.Parameters.Add("@IdLocalidad", SqlDbType.Char, 8).Value = p.getIdLocalidad();
         }
 
-        private void armarParametrosModificar (ref SqlCommand comando, Paciente p)
+        private void armarParametrosModificar (SqlCommand comando, Paciente p)
         {
             comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = p.getDni();
             comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 50).Value = p.getNombre();
@@ -217,5 +217,5 @@ namespace Datos
 
             return ds.ObtenerTabla("Pacientes", comando);
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

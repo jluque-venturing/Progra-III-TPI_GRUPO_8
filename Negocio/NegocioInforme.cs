@@ -26,12 +26,36 @@ namespace Negocio
 
         /*
             Este codigo: 
-            Recibe las fechas y delega las consultas a DaoInformes, manteniendo la separacion
-            entre las capas de negocio y datos. 
+            Recibe las fechas, obtiene la cantidad de turnos por especialidad desde DaoInforme
+            y agrega la columna Porcentaje: lo que representa cada especialidad sobre el total.
         */
         public DataTable getTurnosPorEspecialidad(DateTime desde, DateTime hasta)
         {
-            return dao.getTurnosPorEspecialidad(desde, hasta);
+            DataTable tabla = dao.getTurnosPorEspecialidad(desde, hasta);
+            int totalTurnos = SumarCantidades(tabla);
+            AgregarColumnaPorcentaje(tabla, totalTurnos);
+            return tabla;
         }
+
+        private int SumarCantidades(DataTable tabla)
+        {
+            int total = 0;
+            foreach (DataRow fila in tabla.Rows)
+            {
+                total += Convert.ToInt32(fila["Cantidad"]);
+            }
+            return total;
+        }
+
+        private void AgregarColumnaPorcentaje(DataTable tabla, int totalTurnos)
+        {
+            tabla.Columns.Add("Porcentaje", typeof(decimal));/*crea una columna llamada porcentaje, cuyo tipo será decimal*/
+            foreach (DataRow fila in tabla.Rows)
+            {
+                int cantidad = Convert.ToInt32(fila["Cantidad"]);
+                decimal porcentaje = cantidad * 100m / totalTurnos;
+                fila["Porcentaje"] = Math.Round(porcentaje, 2);
+            }
+        }//Daina es capaz de leer esto :3
     }
 }

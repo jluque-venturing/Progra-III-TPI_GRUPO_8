@@ -11,33 +11,29 @@ namespace Negocio
 {
     public class NegocioPaciente
     {
+        DaoPaciente daoPaciente = new DaoPaciente();
         public DataTable getTabla()
         {
-            DaoPaciente dao = new DaoPaciente();
-            return dao.getTablaPacientes();
+            return daoPaciente.getTablaPacientes();
         }
         public DataTable buscarPacientes(string filtro)
         {
-            DaoPaciente dao = new DaoPaciente();
-            return dao.buscarPacientes(filtro);
+            return daoPaciente.buscarPacientes(filtro);
         }
 
         public DataTable getTablaProvincias()
         {
-            DaoPaciente dao = new DaoPaciente();
-            return dao.getTablaProvincias();
+            return daoPaciente.getTablaProvincias();
         }
 
         public DataTable getTablaLocalidades(string idProvincia)
         {
-            DaoPaciente dao = new DaoPaciente();
-            return dao.getTablaLocalidades(idProvincia);
+            return daoPaciente.getTablaLocalidades(idProvincia);
         }
 
         public Paciente buscarPorDni(string dni)
         {
-            DaoPaciente dao = new DaoPaciente();
-            DataTable tabla = dao.getPacientePorDni(dni);
+            DataTable tabla = daoPaciente.getPacientePorDni(dni);
 
             if (tabla.Rows.Count == 0)
             {
@@ -46,7 +42,7 @@ namespace Negocio
 
             DataRow fila = tabla.Rows[0];
             Paciente p = new Paciente();
-            p.setIdPaciente(fila["IdPaciente"].ToString());
+            p.setIdPaciente(fila["IdPaciente"].ToString());/*setea lo que haya en el campo de la fila*/
             p.setDni(dni);
             p.setNombre(fila["Nombre"].ToString());
             p.setApellido(fila["Apellido"].ToString());
@@ -56,35 +52,28 @@ namespace Negocio
 
         public bool agregarPaciente(Paciente p)
         {
-            DaoPaciente dao = new DaoPaciente();
-
-            if (dao.existePaciente(p.getDni()))
+            if (daoPaciente.existePaciente(p.getDni()))
             {
                 return false;
             }
 
-            p.setIdPaciente(dao.generarIdPaciente());
-            return dao.agregarPaciente(p) == 1;
+            p.setIdPaciente(daoPaciente.generarIdPaciente());
+            return daoPaciente.agregarPaciente(p) == 1;
         }
 
         public bool bajaPaciente(string dni)
         {
-            DaoPaciente dao = new DaoPaciente();
-
-            return dao.bajaPaciente(dni) == 1;
+            return daoPaciente.bajaPaciente(dni) == 1;
         }
 
         public bool modificarPaciente(Paciente p)
         {
-            DaoPaciente dao = new DaoPaciente();
-
-            return dao.modificarPaciente(p) == 1;
+            return daoPaciente.modificarPaciente(p) == 1;
         }
 
         public DataTable filtrarPacientes(string filtro, string idProvincia, string sexo)
         {
-            DaoPaciente dao = new DaoPaciente();
-            return dao.filtrarPacientes(filtro, idProvincia, sexo);
+            return daoPaciente.filtrarPacientes(filtro, idProvincia, sexo);
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

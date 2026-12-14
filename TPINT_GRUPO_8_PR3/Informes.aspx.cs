@@ -11,24 +11,18 @@ namespace TPINT_GRUPO_8_PR3
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-            Usuario u = (Usuario)Session["usuario"];
+            Usuario u = (Usuario)Session["usuario"];// Usuario logueado (proviene de Login).
+                                                    // Solo se usa para validar que sea admin
 
-            if (u == null)
+            if (u == null || u.Tipo != 'A')
             {
                 Response.Redirect("Login.aspx");
                 return;
             }
+        
+            lblUsuario.Text = "Administrador: " + u.Nombre + " " + u.Apellido;
 
-            if (u.Tipo != 'A')
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
-
-            lblUsuario.Text = u.Nombre + " " + u.Apellido;
-
-            if (!IsPostBack)
-            {
+            if (!IsPostBack) {
                 gvPresentes.DataSource = new DataTable();
                 gvPresentes.DataBind();
 
@@ -67,10 +61,51 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             lblMensaje.Text = "";
+
+            // Se guardan las fechas para volver a consultar al paginar y se reinicia la paginación.
+            ViewState["FechaDesde"] = fechaDesde;
+            ViewState["FechaHasta"] = fechaHasta;
+            gvPresentes.PageIndex = 0;
+            gvAusentes.PageIndex = 0;
+            gvTurnosPorEspecialidad.PageIndex = 0;
+
             MostrarPorcentajes(fechaDesde, fechaHasta);
             MostrarPacientes(fechaDesde, fechaHasta);
             // Llama al método que obtiene y muestra en la grilla los turnos agrupados por especialidad dentro del rango de fechas seleccionado.
             MostrarTurnosPorEspecialidad(fechaDesde, fechaHasta);
+        }
+
+        protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
+        {
+            Session["usuario"] = null;
+            Response.Redirect("Login.aspx");
+        }
+
+        protected void gvPresentes_PageIndexChanging(object sender, System.Web.UI.WebControls.GridViewPageEventArgs e)
+        {
+            if (ViewState["FechaDesde"] == null) return;
+            gvPresentes.PageIndex = e.NewPageIndex;
+            NegocioInforme negocioInforme = new NegocioInforme();
+            gvPresentes.DataSource = negocioInforme.getPacientesPorEstado((DateTime)ViewState["FechaDesde"], (DateTime)ViewState["FechaHasta"], "Presente");
+            gvPresentes.DataBind();
+        }
+
+        protected void gvAusentes_PageIndexChanging(object sender, System.Web.UI.WebControls.GridViewPageEventArgs e)
+        {
+            if (ViewState["FechaDesde"] == null) return;
+            gvAusentes.PageIndex = e.NewPageIndex;
+            NegocioInforme negocioInforme = new NegocioInforme();
+            gvAusentes.DataSource = negocioInforme.getPacientesPorEstado((DateTime)ViewState["FechaDesde"], (DateTime)ViewState["FechaHasta"], "Ausente");
+            gvAusentes.DataBind();
+        }
+
+        protected void gvTurnosPorEspecialidad_PageIndexChanging(object sender, System.Web.UI.WebControls.GridViewPageEventArgs e)
+        {
+            if (ViewState["FechaDesde"] == null) return;
+            gvTurnosPorEspecialidad.PageIndex = e.NewPageIndex;
+            NegocioInforme negocioInforme = new NegocioInforme();
+            gvTurnosPorEspecialidad.DataSource = negocioInforme.getTurnosPorEspecialidad((DateTime)ViewState["FechaDesde"], (DateTime)ViewState["FechaHasta"]);
+            gvTurnosPorEspecialidad.DataBind();
         }
 
         private void MostrarPorcentajes(DateTime desde, DateTime hasta)

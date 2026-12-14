@@ -1,4 +1,4 @@
-using Datos;
+﻿using Datos;
 using Entidades;
 using System;
 using System.Collections.Generic;
@@ -8,52 +8,75 @@ namespace Negocio
 {
     public class NegocioMedico
     {
-        private DaoMedico dao = new DaoMedico();
+        private DaoMedico daoMedico = new DaoMedico();
+        private DaoTurno daoTurno = new DaoTurno();
 
         public DataTable getTabla()
         {
-            return dao.getTablaMedicos();
+            return daoMedico.getTablaMedicos();
         }
 
         public DataTable buscarMedicos(string filtro)
         {
-            return dao.buscarMedicos(filtro);
+            return daoMedico.buscarMedicos(filtro);
         }
 
         public DataTable filtrarPorEspecialidad(string filtro, string idEspecialidad)
         {
-            return dao.filtrarPorEspecialidad(filtro, idEspecialidad);
+            return daoMedico.filtrarPorEspecialidad(filtro, idEspecialidad);
         }
 
         public string nombreDelDia(DateTime fecha)
         {
             string[] dias = { "Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado" };
-            return dias[(int)fecha.DayOfWeek];
+            return dias[(int)fecha.DayOfWeek];/*convierte el dia de la semana de esa fecha, y luego la convierte
+                                               en numero, para saber cual dia del array corresponde*/
         }
 
         public bool atiendeElDia(string legajo, DateTime fecha)
         {
-            return dao.atiendeElDia(legajo, nombreDelDia(fecha));
+            return daoMedico.atiendeElDia(legajo, nombreDelDia(fecha));
         }
 
         public List<string> horariosDisponibles(string legajo, DateTime fecha)
         {
-            List<string> libres = new List<string>();
-            DataTable horario = dao.getHorarioDelDia(legajo, nombreDelDia(fecha));
-            if (horario.Rows.Count == 0) return libres;
+            List<string> horariosLibres = new List<string>();
 
-            List<TimeSpan> ocupadas = new List<TimeSpan>();
-            foreach (DataRow f in new DaoTurno().getHorasOcupadas(legajo, fecha).Rows)
-                ocupadas.Add((TimeSpan)f["Hora"]);
+            DataTable horarioMedico = daoMedico.getHorarioMedicoDelDia(legajo, nombreDelDia(fecha));
+            if (horarioMedico.Rows.Count == 0)
+            {
+                return horariosLibres;
+            }
 
-            TimeSpan desde = (TimeSpan)horario.Rows[0]["HoraDesde"];
-            TimeSpan hasta = (TimeSpan)horario.Rows[0]["HoraHasta"];
+            TimeSpan horaInicio = (TimeSpan)horarioMedico.Rows[0]["HoraDesde"];
+            TimeSpan horaFin = (TimeSpan)horarioMedico.Rows[0]["HoraHasta"];
+            List<TimeSpan> horasOcupadas = obtenerHorasOcupadas(legajo, fecha);
+            TimeSpan unaHora = TimeSpan.FromHours(1);
 
-            for (TimeSpan h = desde; h < hasta; h = h.Add(TimeSpan.FromHours(1)))
-                if (!ocupadas.Contains(h))
-                    libres.Add(h.ToString(@"hh\:mm"));
+            TimeSpan hora = horaInicio;
+            while (hora < horaFin)
+            {
+                if (!horasOcupadas.Contains(hora))
+                {
+                    horariosLibres.Add(hora.ToString(@"hh\:mm"));
+                }
+                hora = hora + unaHora;
+            }
 
-            return libres;
+            return horariosLibres;
+        }
+
+        private List<TimeSpan> obtenerHorasOcupadas(string legajo, DateTime fecha)
+        {
+            List<TimeSpan> horasOcupadas = new List<TimeSpan>();
+            DataTable turnosDelDia = daoTurno.getHorasOcupadas(legajo, fecha);
+
+            foreach (DataRow fila in turnosDelDia.Rows)
+            {
+                horasOcupadas.Add((TimeSpan)fila["Hora"]);
+            }
+
+            return horasOcupadas;
         }
 
         public bool horarioValido(TimeSpan desde, TimeSpan hasta)
@@ -61,29 +84,31 @@ namespace Negocio
             return hasta > desde;
         }
 
-        public int agregarHorarios(string legajo, List<string> dias, TimeSpan desde, TimeSpan hasta)
+        public int agregarHorarioMedicoEnVariosDias(string legajo, List<string> dias, TimeSpan desde, TimeSpan hasta)
         {
             if (!horarioValido(desde, hasta))
             {
                 return 0;
             }
 
-            int cantidad = 0;
+            int diasAgregados = 0;
 
             foreach (string dia in dias)
             {
-                if (dao.atiendeElDia(legajo, dia))
+                if (daoMedico.atiendeElDia(legajo, dia))/*si el medico ya atiende en este día, va al siguiente*/
                 {
                     continue;
                 }
 
-                if (dao.agregarHorario(legajo, dia, desde, hasta))
+                bool seAgrego = daoMedico.agregarHorario(legajo, dia, desde, hasta);
+
+                if (seAgrego)                                                        
                 {
-                    cantidad++;
+                    diasAgregados++;                                                        
                 }
             }
 
-            return cantidad;
+            return diasAgregados;
         }
 
         public bool existeUsuario(string usuario)
@@ -93,55 +118,70 @@ namespace Negocio
                 return false;
             }
 
-            return dao.existeUsuario(usuario.Trim());
+            return daoMedico.existeUsuario(usuario.Trim());
         }
 
-        public int agregarMedico(Entidades.Medico m)
+        public enum ResultadoAlta
         {
-            if (dao.existeLegajo(m.getLegajo().Trim()))
+            Agregado,
+            LegajoRepetido,
+            DniRepetido,
+            UsuarioRepetido,
+            ErrorAlGuardar
+        }
+
+        public ResultadoAlta agregarMedico(Medico m)
+        {
+            if (daoMedico.existeLegajo(m.getLegajo().Trim()))
             {
-                return -2;
+                return ResultadoAlta.LegajoRepetido;
             }
 
-            if (dao.existeDNI(m.getDni().Trim()))
+            if (daoMedico.existeDNI(m.getDni().Trim()))
             {
-                return -3;
+                return ResultadoAlta.DniRepetido;
             }
 
-            if (!string.IsNullOrWhiteSpace(m.getUsuario()) &&
-                dao.existeUsuario(m.getUsuario().Trim()))
+            bool tieneUsuario = !string.IsNullOrWhiteSpace(m.getUsuario());
+            if (tieneUsuario && daoMedico.existeUsuario(m.getUsuario().Trim()))
             {
-                return -1;
+                return ResultadoAlta.UsuarioRepetido;
             }
 
-            return dao.agregarMedico(m);
+            int filasAgregadas = daoMedico.agregarMedico(m);
+            bool seGuardo = filasAgregadas > 0;
+            if (seGuardo)
+            {
+                return ResultadoAlta.Agregado;
+            }
+            return ResultadoAlta.ErrorAlGuardar;
         }
 
         public DataTable getMedico(string legajo)
         {
-            return dao.getMedicoPorLegajo(legajo);
+            return daoMedico.getMedicoPorLegajo(legajo);
         }
 
         public DataTable getHorarios(string legajo)
         {
-            return dao.getHorarios(legajo);
+            return daoMedico.getHorarios(legajo);
         }
 
         public bool modificarMedico(Medico m)
         {
-            DataTable actual = dao.getMedicoPorLegajo(m.getLegajo());
-            if (actual.Rows.Count == 0)
+            DataTable medicoOriginal = daoMedico.getMedicoPorLegajo(m.getLegajo());
+            if (medicoOriginal.Rows.Count == 0)
             {
                 return false;
             }
 
-            string dniActual = actual.Rows[0]["Dni"].ToString().Trim();
-            if (dniActual != m.getDni() && dao.existeDNI(m.getDni()))
+            string dniOriginal = medicoOriginal.Rows[0]["Dni"].ToString().Trim();
+            if (dniOriginal != m.getDni() && daoMedico.existeDNI(m.getDni()))
             {
                 return false;
             }
 
-            return dao.modificarMedico(m) == 1;
+            return daoMedico.modificarMedico(m) == 1;
         }
 
         public bool modificarHorarios(string legajo, List<string> dias, TimeSpan desde, TimeSpan hasta)
@@ -151,38 +191,58 @@ namespace Negocio
                 return false;
             }
 
-            dao.eliminarHorarios(legajo);
-            return agregarHorarios(legajo, dias, desde, hasta) == dias.Count;
+            daoMedico.eliminarHorarios(legajo);
+
+            int diasPedidos = dias.Count;
+            int diasAgregados = agregarHorarioMedicoEnVariosDias(legajo, dias, desde, hasta);
+            bool seAgregaronTodos = diasAgregados == diasPedidos;
+            return seAgregaronTodos;
         }
 
         public bool bajaMedico(string legajo)
         {
-            return dao.bajaMedico(legajo) == 1;
+            return daoMedico.bajaMedico(legajo) == 1;
         }
 
         public string getUsuario (string legajo)
         {
-            return dao.getUsuarioPorLegajo (legajo);
+            return daoMedico.getUsuarioPorLegajo (legajo);
         }
 
-        public int modificarUsuario (string legajo, string usuario, string clave)
+        public enum ResultadoModificacionUsuario
         {
-            if (string.IsNullOrWhiteSpace(legajo) || string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(clave))
+            Modificado,
+            DatosIncompletos,
+            UsuarioRepetido,
+            ErrorAlGuardar
+        }
+
+        public ResultadoModificacionUsuario modificarUsuario (string legajo, string usuario, string clave)
+        {
+            bool faltanDatos = string.IsNullOrWhiteSpace(legajo) || string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(clave);
+            if (faltanDatos)
             {
-                return 0;
+                return ResultadoModificacionUsuario.DatosIncompletos;
             }
 
             usuario = usuario.Trim();
-            string usuarioActual = dao.getUsuarioPorLegajo(legajo);
+            string usuarioOriginal = daoMedico.getUsuarioPorLegajo(legajo);
 
-            if (!string.Equals(usuario, usuarioActual, StringComparison.OrdinalIgnoreCase) && dao.existeUsuario(usuario))
+            bool cambioElUsuario = !string.Equals(usuario, usuarioOriginal, StringComparison.OrdinalIgnoreCase);/*comparar ignorando mayusculas*/
+            if (cambioElUsuario && daoMedico.existeUsuario(usuario))
             {
-                return -1;
+                return ResultadoModificacionUsuario.UsuarioRepetido;
             }
 
-            return dao.modificarUsuario(legajo, usuario, clave);
+            int filasModificadas = daoMedico.modificarUsuario(legajo, usuario, clave);
+            bool seGuardo = filasModificadas > 0;
+            if (seGuardo)
+            {
+                return ResultadoModificacionUsuario.Modificado;
+            }
+            return ResultadoModificacionUsuario.ErrorAlGuardar;
         }
 
-
+        //Daina es capaz de leer esto :3
     }
 }

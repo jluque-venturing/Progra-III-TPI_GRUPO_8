@@ -29,6 +29,10 @@
     <form id="form1" runat="server">
         <div>
             <asp:Label ID="lblUsuario" runat="server"></asp:Label>
+            &nbsp;
+            <asp:LinkButton ID="lbtnCerrarSesion" runat="server" CausesValidation="False" OnClick="lbtnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
+            <br />
+            <asp:HyperLink ID="hlInicioAdmin" runat="server" NavigateUrl="~/InicioAdmin.aspx">Volver al menú del administrador</asp:HyperLink>
             <br />
             <asp:Label ID="lbltitulo_Turnos" runat="server"
                 Font-Bold="True"

@@ -128,7 +128,7 @@ namespace Datos
             return ds.existe(comando);
         }
 
-        public DataTable getHorarioDelDia(string legajo, string dia)
+        public DataTable getHorarioMedicoDelDia(string legajo, string dia)
         {
             SqlCommand comando = new SqlCommand(@"
                 SELECT HoraDesde, HoraHasta
@@ -160,17 +160,19 @@ namespace Datos
             string consulta = "SELECT MAX(IdMedicoHorario) AS Ultimo FROM MedicoHorarios";
             object ultimo = ds.ObtenerTabla("MedicoHorarios", consulta).Rows[0]["Ultimo"];
 
-            if (ultimo == DBNull.Value)
+            if (ultimo == DBNull.Value)/*revisa si la tabla estaba vacía*/
             {
-                return "HOR00001";
+                return "HOR00001";/*entonces este es el primer horario*/
             }
 
-            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));
+            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));/*le quita el prefijo "hor"*/
             int numeroSiguiente = numeroUltimo + 1;
-            return "HOR" + numeroSiguiente.ToString("D5");
+            return "HOR" + numeroSiguiente.ToString("D5");/*D5 significa que se formatea con 5 digitos, si el
+                                                           numero siguiente no rellena esos 5 campos los campos 
+                                                           de la izquierda se rellenan con ceros*/
         }
 
-        private void ArmarParametrosHorarioAgregar(ref SqlCommand comando, string legajo, string dia, TimeSpan desde, TimeSpan hasta)
+        private void ArmarParametrosHorarioAgregar(SqlCommand comando, string legajo, string dia, TimeSpan desde, TimeSpan hasta)
         {
             comando.Parameters.AddWithValue("@IdMedicoHorario", generarIdHorario());
             comando.Parameters.AddWithValue("@Legajo", legajo);
@@ -182,7 +184,7 @@ namespace Datos
         public bool agregarHorario(string legajo, string dia, TimeSpan desde, TimeSpan hasta)
         {
             SqlCommand comando = new SqlCommand();
-            ArmarParametrosHorarioAgregar(ref comando, legajo, dia, desde, hasta);
+            ArmarParametrosHorarioAgregar(comando, legajo, dia, desde, hasta);
             int filas = ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarHorario");
             return filas == 1;
         }
@@ -217,10 +219,10 @@ namespace Datos
                 string.IsNullOrWhiteSpace(m.getUsuario()) ? (object)DBNull.Value : m.getUsuario();
 
             comando.Parameters.Add("@Clave", SqlDbType.VarChar, 30).Value =
-                string.IsNullOrWhiteSpace(m.getClave()) ? (object)DBNull.Value : m.getClave();
+                string.IsNullOrWhiteSpace(m.getClave()) ? (object)DBNull.Value : m.getClave();/*si la contraseña esta vacía o es null, guarda null, sino, la contraseña en si*/
         }
 
-        public int agregarMedico(Entidades.Medico m)
+        public int agregarMedico(Medico m)
         {
             SqlCommand comando = new SqlCommand();
             ArmarParametrosMedicoAgregar(comando, m);
@@ -232,8 +234,8 @@ namespace Datos
             string consulta = @"
                 SELECT M.Legajo, M.Dni, M.Nombre, M.Apellido, M.Sexo, M.Nacionalidad, M.FechaNacimiento,
                     M.Direccion, M.Email, M.Telefono, M.IdLocalidad, L.IdProvincia, M.IdEspecialidad
-                FROM Medicos M
-                INNER JOIN Localidades L ON M.IdLocalidad = L.IdLocalidad
+                FROM Medicos M INNER JOIN Localidades L 
+                ON M.IdLocalidad = L.IdLocalidad
                 WHERE M.Legajo = @Legajo";
 
             SqlCommand comando = new SqlCommand(consulta);
@@ -253,7 +255,7 @@ namespace Datos
             return ds.ObtenerTabla("MedicoHorarios", comando);
         }
 
-        private void armarParametrosModificar(ref SqlCommand comando, Medico m)
+        private void armarParametrosModificar(SqlCommand comando, Medico m)
         {
             comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = m.getLegajo();
             comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = m.getDni();
@@ -272,7 +274,7 @@ namespace Datos
         public int modificarMedico(Medico m)
         {
             SqlCommand comando = new SqlCommand();
-            armarParametrosModificar(ref comando, m);
+            armarParametrosModificar(comando, m);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarMedico");
         }
 
@@ -303,7 +305,7 @@ namespace Datos
             return tabla.Rows[0]["Usuario"].ToString();
         }
 
-        private void ArmarParametrosUsuarioModificar(ref SqlCommand comando, string legajo, string usuario, string clave)
+        private void ArmarParametrosUsuarioModificar(SqlCommand comando, string legajo, string usuario, string clave)
         {
             comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
             comando.Parameters.Add("@Usuario", SqlDbType.VarChar, 30).Value = usuario;
@@ -313,8 +315,8 @@ namespace Datos
         public int modificarUsuario (string legajo, string usuario, string clave)
         {
             SqlCommand comando = new SqlCommand();
-            ArmarParametrosUsuarioModificar(ref comando, legajo, usuario, clave);
+            ArmarParametrosUsuarioModificar(comando, legajo, usuario, clave);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarUsuario");
         }
     }
-}
+} //Daina es capaz de leer esto :3

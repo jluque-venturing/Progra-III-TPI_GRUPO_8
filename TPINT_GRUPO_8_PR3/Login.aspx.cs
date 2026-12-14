@@ -24,19 +24,18 @@ namespace TPINT_GRUPO_8_PR3
                 return;
 
             NegocioUsuario neg = new NegocioUsuario();
-            Usuario u;
-            int estado = neg.obtenerEstadoLogin(txtUsuario.Text.Trim(), txtContrasena.Text, out u);
+            string usuario = txtUsuario.Text.Trim();
+            string contrasenia = txtContrasena.Text;
 
-            if (estado == 2)
-            {
-                lblMensaje.Text = "El usuario está dado de baja";
-                txtContrasena.Text = string.Empty;
-                return;
-            }
+            Usuario u = neg.login(usuario, contrasenia);
 
-            if (estado != 1 || u == null)
+            if (u == null)
             {
-                lblMensaje.Text = "Usuario o contraseña incorrectos";
+                if (neg.medicoEstaDadoDeBaja(usuario, contrasenia))
+                    lblMensaje.Text = "El usuario está dado de baja";
+                else
+                    lblMensaje.Text = "Usuario o contraseña incorrectos";
+
                 txtContrasena.Text = string.Empty;
                 return;
             }

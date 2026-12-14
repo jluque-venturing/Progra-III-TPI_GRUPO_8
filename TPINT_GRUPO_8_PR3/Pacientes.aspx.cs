@@ -69,6 +69,12 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
+        {
+            Session["usuario"] = null;
+            Response.Redirect("Login.aspx");
+        }
+
         protected void ddlProvincia_SelectedIndexChanged(object sender, EventArgs e)
         {
             ddlLocalidad.Items.Clear();
@@ -89,18 +95,48 @@ namespace TPINT_GRUPO_8_PR3
             if (!Page.IsValid)
                 return;
 
+            // Si hay un paciente seleccionado, el DNI (clave) sale del estado guardado y no del TextBox deshabilitado
+            bool modificando = ViewState["DniSeleccionado"] != null;
+
+            DateTime fechaNacimiento;
+            if (!DateTime.TryParse(txtFechaNacimiento.Text, out fechaNacimiento))
+            {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
+                lblMensaje.Text = "Ingrese una fecha de nacimiento válida";
+                return;
+            }
+
             Paciente p = new Paciente();
-            p.setDni(txtDni.Text.Trim());
+            p.setDni(modificando ? ViewState["DniSeleccionado"].ToString() : txtDni.Text.Trim());
             p.setNombre(txtNombre.Text.Trim());
             p.setApellido(txtApellido.Text.Trim());
             p.setSexo(ddlSexo.SelectedValue);
             p.setNacionalidad(txtNacionalidad.Text.Trim());
-            p.setFechaNacimiento(DateTime.Parse(txtFechaNacimiento.Text));
+            p.setFechaNacimiento(fechaNacimiento);
             p.setDireccion(txtDireccion.Text.Trim());
             p.setEmail(txtEmail.Text.Trim());
             p.setTelefono(txtTelefono.Text.Trim());
             p.setIdProvincia(ddlProvincia.SelectedValue);
             p.setIdLocalidad(ddlLocalidad.SelectedValue);
+
+            if (modificando)
+            {
+                if (negocio.modificarPaciente(p))
+                {
+                    lblMensaje.ForeColor = System.Drawing.Color.Green;
+                    lblMensaje.Text = "Se modificó correctamente el paciente";
+                    LimpiarControles();
+                    gvPacientes.SelectedIndex = -1;
+                    CargarPacientes(txtBuscar.Text.Trim());
+                }
+                else
+                {
+                    lblMensaje.ForeColor = System.Drawing.Color.Red;
+                    lblMensaje.Text = "No se pudo modificar el paciente";
+                }
+
+                return;
+            }
 
             if (negocio.agregarPaciente(p))
             {
@@ -114,12 +150,6 @@ namespace TPINT_GRUPO_8_PR3
                 lblMensaje.ForeColor = System.Drawing.Color.Red;
                 lblMensaje.Text = "Ya existe un paciente con ese DNI";
             }
-        }
-
-        protected void btnLimpiar_Click(object sender, EventArgs e)
-        {
-            LimpiarControles();
-            lblMensaje.Text = "";
         }
 
         private void LimpiarControles()
@@ -138,6 +168,17 @@ namespace TPINT_GRUPO_8_PR3
             ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
 
             txtDni.Enabled = true;
+
+            // Se sale del modo "paciente seleccionado": Guardar vuelve a insertar
+            ViewState["DniSeleccionado"] = null;
+            btnGuardar.Text = "Guardar";
+        }
+
+        protected void btnLimpiar_Click(object sender, EventArgs e)
+        {
+            LimpiarControles();
+            lblMensaje.Text = "";
+            gvPacientes.SelectedIndex = -1;
         }
 
         protected void btnBuscar_Click(object sender, EventArgs e)
@@ -178,8 +219,12 @@ namespace TPINT_GRUPO_8_PR3
             ddlProvincia_SelectedIndexChanged(ddlProvincia, EventArgs.Empty);
             SeleccionarPorTexto(ddlLocalidad, ((Label)fila.FindControl("lblLocalidad")).Text);
 
-            // El DNI es la clave, por eso no se puede modificar
+            // El DNI es la clave, por eso no se puede modificar.
+            // Mientras haya un paciente seleccionado, Guardar modifica en lugar de insertar.
             txtDni.Enabled = false;
+            ViewState["DniSeleccionado"] = txtDni.Text.Trim();
+            btnGuardar.Text = "Modificar";
+            lblMensaje.Text = "";
         }
 
         protected void gvPacientes_RowEditing(object sender, GridViewEditEventArgs e)
@@ -262,8 +307,14 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void gvPacientes_RowUpdating(object sender, GridViewUpdateEventArgs e)
         {
+            lblMensaje.ForeColor = System.Drawing.Color.Red;
+
+            Page.Validate("EditarPaciente");
             if (!Page.IsValid)
+            {
+                e.Cancel = true;
                 return;
+            }
 
             GridViewRow fila = gvPacientes.Rows[e.RowIndex];
 
@@ -285,7 +336,14 @@ namespace TPINT_GRUPO_8_PR3
             p.setNacionalidad(txtNacionalidad.Text.Trim());
 
             TextBox txtFechaNacimiento = (TextBox)fila.FindControl("txtFechaNacimientoEditar");
-            p.setFechaNacimiento(DateTime.Parse(txtFechaNacimiento.Text));
+            DateTime fechaNacimiento;
+            if (!DateTime.TryParse(txtFechaNacimiento.Text, out fechaNacimiento))
+            {
+                lblMensaje.Text = "Ingrese una fecha de nacimiento válida";
+                e.Cancel = true;
+                return;
+            }
+            p.setFechaNacimiento(fechaNacimiento);
 
             TextBox txtDireccion = (TextBox)fila.FindControl("txtDireccionEditar");
             p.setDireccion(txtDireccion.Text.Trim());
@@ -304,20 +362,31 @@ namespace TPINT_GRUPO_8_PR3
             if (string.IsNullOrEmpty(idLocalidad))
             {
                 lblMensaje.Text = "Debe seleccionar una localidad";
-                 return;
+                e.Cancel = true;
+                return;
+            }
+
+            // Nunca se guardan campos vacíos
+            if (string.IsNullOrWhiteSpace(p.getNombre()) || string.IsNullOrWhiteSpace(p.getApellido()) ||
+                string.IsNullOrWhiteSpace(p.getNacionalidad()) || string.IsNullOrWhiteSpace(p.getDireccion()) ||
+                string.IsNullOrWhiteSpace(p.getEmail()) || string.IsNullOrWhiteSpace(p.getTelefono()))
+            {
+                lblMensaje.Text = "Todos los campos son obligatorios";
+                e.Cancel = true;
+                return;
             }
 
             p.setIdLocalidad(idLocalidad);
 
             if (negocio.modificarPaciente(p))
             {
-
+                lblMensaje.ForeColor = System.Drawing.Color.Green;
                 lblMensaje.Text = "Se modificó correctamente el paciente";
                 LimpiarControles();
             }
-
             else
             {
+                lblMensaje.ForeColor = System.Drawing.Color.Red;
                 lblMensaje.Text = "No se pudo modificar el paciente";
             }
 

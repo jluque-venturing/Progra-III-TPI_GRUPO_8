@@ -29,7 +29,8 @@ namespace Datos
         INNER JOIN Pacientes P
             ON T.IdPaciente = P.IdPaciente
         WHERE T.Activo = 1
-        AND T.Legajo = @Legajo";
+        AND T.Legajo = @Legajo
+        ORDER BY T.Fecha, T.Hora";
 
             SqlCommand comando = new SqlCommand(consulta);
             comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
@@ -37,7 +38,7 @@ namespace Datos
             return ds.ObtenerTabla("Turnos", comando);
         }
 
-        public DataTable filtrarPorFechas(string legajo, string desde, string hasta, string estado, string texto)
+        public DataTable filtrarTurnosDelMedico(string legajo, string desde, string hasta, string estado, string texto)
         {
             string consulta = @"
         SELECT
@@ -66,7 +67,7 @@ namespace Datos
             if (hasta != "")
             {
                 consulta += " AND T.Fecha <= @Hasta";
-                comando.Parameters.Add("@Hasta", SqlDbType.Date).Value = DateTime.Parse(hasta, CultureInfo.InvariantCulture);
+                comando.Parameters.Add("@Hasta", SqlDbType.Date).Value = DateTime.Parse(hasta, CultureInfo.InvariantCulture);/*lea fechas y números con un formato fijo, sin depender de la configuración regional de la PC*/
             }
             if (estado != "")
             {
@@ -78,6 +79,8 @@ namespace Datos
                 consulta += " AND (P.Nombre LIKE @Texto OR P.Apellido LIKE @Texto OR P.Dni LIKE @Texto)";
                 comando.Parameters.Add("@Texto", SqlDbType.VarChar, 60).Value = "%" + texto + "%";
             }
+
+            consulta += " ORDER BY T.Fecha, T.Hora";
 
             comando.CommandText = consulta;
 
@@ -128,25 +131,37 @@ namespace Datos
             return "TUR" + numeroSiguiente.ToString("D5");
         }
 
-        private void ArmarParametrosTurnoAgregar(ref SqlCommand comando, Turno t)
+        private void ArmarParametrosTurnoAgregar(SqlCommand comando, Turno t)
         {
-            comando.Parameters.AddWithValue("@IdTurno", generarIdTurno());
-            comando.Parameters.AddWithValue("@Legajo", t.getLegajo());
-            comando.Parameters.AddWithValue("@IdPaciente", t.getIdPaciente());
-            comando.Parameters.AddWithValue("@Fecha", t.getFecha());
-            comando.Parameters.AddWithValue("@Hora", new TimeSpan(t.getHora(), 0, 0));
-
-
+            comando.Parameters.Add("@IdTurno", SqlDbType.Char, 8).Value = generarIdTurno();
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = t.getLegajo();
+            comando.Parameters.Add("@IdPaciente", SqlDbType.Char, 8).Value = t.getIdPaciente();
+            comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = t.getFecha();
+            comando.Parameters.Add("@Hora", SqlDbType.Time).Value = new TimeSpan(t.getHora(), 0, 0); /*el timespan convierte la hora que recibe en una hora compatible con sql*/
         }
 
         public int agregarTurno(Turno t)
         {
             SqlCommand comando = new SqlCommand();
-            ArmarParametrosTurnoAgregar(ref comando, t);
-            return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarTurno");
+            ArmarParametrosTurnoAgregar(comando, t);
+
+            try
+            {
+                return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarTurno");
+            }
+            catch (SqlException ex)
+            {
+                // 2627 / 2601: violación de UNIQUE (médico, fecha, hora). Se informa por qué "no se agregó".
+                if (ex.Number == 2627 || ex.Number == 2601)
+                {
+                    return 0;
+                }
+
+                throw; /*Relanza el error y lo atrapa asp.net porque no hay una capa mas arriba*/
+            }
         }
 
-        private void ArmarParametrosAsistencia(ref SqlCommand comando, Turno t)
+        private void ArmarParametrosAsistencia(SqlCommand comando, Turno t)
         {
             comando.Parameters.Add("@IdTurno", SqlDbType.Char, 8).Value = t.getIdTurno();
             comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = t.getAsistencia();
@@ -157,7 +172,7 @@ namespace Datos
         public int cargarAsistencia(Turno t)
         {
             SqlCommand comando = new SqlCommand();
-            ArmarParametrosAsistencia(ref comando, t);
+            ArmarParametrosAsistencia(comando, t);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spCargarAsistencia");
         }
 
@@ -201,7 +216,7 @@ namespace Datos
             return ds.ObtenerTabla("Turnos", comando);
         }
 
-        public DataTable filtrarTurnos(string texto, string desde, string hasta, string idEspecialidad)
+        public DataTable filtrarTurnosDeTodosLosMedicos(string texto, string desde, string hasta, string idEspecialidad)
         {
             string consulta = @"
         SELECT
@@ -249,5 +264,5 @@ namespace Datos
 
             return ds.ObtenerTabla("Turnos", comando);
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

@@ -10,7 +10,7 @@ namespace Negocio
 {
     public class NegocioUsuario
     {
-        DaoUsuario dao = new DaoUsuario();
+        DaoUsuario daoUsuario = new DaoUsuario();
 
         public Usuario login(string usuario, string contrasenia)
         {
@@ -18,31 +18,13 @@ namespace Negocio
             {
                 return null;
             }
-            return dao.GetUsuario(usuario, contrasenia);
+            return daoUsuario.GetUsuario(usuario, contrasenia);
         }
 
-        public int obtenerEstadoLogin(string usuario, string contrasenia, out Usuario usuarioLogueado)
+        public bool medicoEstaDadoDeBaja(string usuario, string contrasenia)
         {
-            usuarioLogueado = null;
-
-            if (string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(contrasenia))
-            {
-                return 0;
-            }
-
-            Usuario u = dao.GetUsuario(usuario, contrasenia);
-            if (u != null)
-            {
-                usuarioLogueado = u;
-                return 1;
-            }
-
-            if (dao.GetEstadoMedico(usuario, contrasenia) == 2)
-            {
-                return 2;
-            }
-
-            return 0;
-        }
+            return daoUsuario.GetEstadoMedico(usuario, contrasenia) == 2;/*el 2 significa que el medico está
+                                                                          inactivo*/
+        }//Daina es capaz de leer esto :3
     }
 }

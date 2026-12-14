@@ -12,5 +12,5 @@ namespace Datos
 
             return ds.ObtenerTabla("Especialidades", consulta);
         }
-    }
+    }//daina es capaz de leer esto :3
 }

@@ -88,6 +88,10 @@
     <form id="form1" runat="server">
         <div>
             <asp:Label ID="lblUsuarioLogueado" runat="server"></asp:Label>
+            &nbsp;
+            <asp:LinkButton ID="lbtnCerrarSesion" runat="server" CausesValidation="False" OnClick="lbtnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
+            <br />
+            <asp:HyperLink ID="hlInicioAdmin" runat="server" NavigateUrl="~/InicioAdmin.aspx">Volver al menú del administrador</asp:HyperLink>
             <br />
             <asp:Label ID="titulo" runat="server" Font-Bold="True" Font-Size="X-Large" Text="Datos del Médico"></asp:Label>
         </div>
@@ -442,8 +446,11 @@
                     <asp:TextBox ID="txtRepetirClaveMod" runat="server" TextMode="Password" MaxLength="30"></asp:TextBox>
 
                     <asp:RequiredFieldValidator ID="rfvRepetirClaveMod" runat="server" ControlToValidate="txtRepetirClaveMod"
-                        ControlToCompare="txtClaveMod" Operator="Equal" Type="String" ErrorMessage="Las contraseñas no coinciden" Text="*" ForeColor="Red"
+                        ErrorMessage="Repetir la contraseña es obligatoria." Text="*" ForeColor="Red"
                         ValidationGroup="ModificarUsuario"></asp:RequiredFieldValidator>
+                    <asp:CompareValidator ID="cvRepetirClaveMod" runat="server" ControlToValidate="txtRepetirClaveMod"
+                        ControlToCompare="txtClaveMod" Operator="Equal" Type="String" ErrorMessage="Las contraseñas no coinciden" Text="*" ForeColor="Red"
+                        ValidationGroup="ModificarUsuario"></asp:CompareValidator>
                 </td>
                 <td>&nbsp;</td>
             </tr>

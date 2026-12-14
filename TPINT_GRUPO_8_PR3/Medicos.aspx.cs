@@ -39,6 +39,12 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
+        {
+            Session["usuario"] = null;
+            Response.Redirect("Login.aspx");
+        }
+
         private void CargarEspecialidades()
         {
             NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
@@ -127,6 +133,12 @@ namespace TPINT_GRUPO_8_PR3
             lblMensaje.Text = string.Empty;
             lblMensaje.ForeColor = System.Drawing.Color.Red;
 
+            if (txtContraseña.Text != txtRepetirContraseña.Text)
+            {
+                lblMensaje.Text = "Las contraseñas no coinciden.";
+                return;
+            }
+
             if (!ValidarHorarios())
             {
                 return;
@@ -135,27 +147,27 @@ namespace TPINT_GRUPO_8_PR3
 
             Medico medicoNuevo = ConstruirMedicoDesdeFormulario();
 
-            int resultado = negocio.agregarMedico(medicoNuevo);
+            NegocioMedico.ResultadoAlta resultado = negocio.agregarMedico(medicoNuevo);
 
-            if (resultado == -1)
+            if (resultado == NegocioMedico.ResultadoAlta.UsuarioRepetido)
             {
                 lblMensaje.Text = "El nombre de usuario ya existe.";
                 return;
             }
 
-            if (resultado == -2)
+            if (resultado == NegocioMedico.ResultadoAlta.LegajoRepetido)
             {
                 lblMensaje.Text = "El legajo ingresado ya existe.";
                 return;
             }
 
-            if (resultado == -3)
+            if (resultado == NegocioMedico.ResultadoAlta.DniRepetido)
             {
                 lblMensaje.Text = "El DNI ingresado ya existe.";
                 return;
             }
 
-            if (resultado <= 0)
+            if (resultado == NegocioMedico.ResultadoAlta.ErrorAlGuardar)
             {
                 lblMensaje.Text = "No se pudo agregar el médico en la base de datos.";
                 return;
@@ -245,7 +257,7 @@ namespace TPINT_GRUPO_8_PR3
                 }
             }
 
-            int cantidad = negocio.agregarHorarios(legajo, dias, desde, hasta);
+            int cantidad = negocio.agregarHorarioMedicoEnVariosDias(legajo, dias, desde, hasta);
             return cantidad == dias.Count;
         }
 
@@ -436,6 +448,12 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
+            if (txtClaveMod.Text != txtRepetirClaveMod.Text)
+            {
+                lblMensajeUsuario.Text = "Las contraseñas no coinciden";
+                return;
+            }
+
             if (ViewState["LegajoUsuario"] == null)
             {
                 lblMensajeUsuario.Text = "Seleccione un médico de la grilla";
@@ -443,15 +461,15 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             string legajo = ViewState["LegajoUsuario"].ToString();
-            int resultado = negocio.modificarUsuario(legajo, txtUsuarioMod.Text.Trim(), txtClaveMod.Text);
+            NegocioMedico.ResultadoModificacionUsuario resultado = negocio.modificarUsuario(legajo, txtUsuarioMod.Text.Trim(), txtClaveMod.Text);
 
-            if (resultado == -1)
+            if (resultado == NegocioMedico.ResultadoModificacionUsuario.UsuarioRepetido)
             {
                 lblMensajeUsuario.Text = "El nombre de usuario ya existe.";
                 return;
             }
 
-            if (resultado <= 0)
+            if (resultado != NegocioMedico.ResultadoModificacionUsuario.Modificado)
             {
                 lblMensajeUsuario.Text = "No se pudo modificar el usuario";
                 return;
