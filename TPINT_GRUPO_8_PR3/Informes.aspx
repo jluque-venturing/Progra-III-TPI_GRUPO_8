@@ -6,20 +6,40 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <title>Informes - Clínica</title>
     <style type="text/css">
-        .seccion-informe { margin-top: 24px; }
-        .tabla-informe { margin-top: 10px; }
-        .fila-filtros td { padding-right: 15px; padding-bottom: 8px; }
-        .dato-informe { margin-bottom: 8px; }
-        .mensaje-informe { display: block; margin-top: 12px; }
+        .seccion-informe {
+            margin-top: 24px;
+        }
+
+        .tabla-informe {
+            margin-top: 10px;
+        }
+
+        .fila-filtros td {
+            padding-right: 15px;
+            padding-bottom: 8px;
+        }
+
+        .dato-informe {
+            margin-bottom: 8px;
+        }
+
+        .mensaje-informe {
+            display: block;
+            margin-top: 12px;
+        }
+
         .auto-style1 {
             width: 100%;
         }
+
         .auto-style3 {
             width: 93px;
         }
+
         .auto-style4 {
             width: 133px;
         }
+
         .auto-style5 {
             width: 102px;
         }
@@ -89,6 +109,16 @@
                     CssClass="tabla-informe" EmptyDataText="Sin datos cargados para el período seleccionado."
                     BorderWidth="1px" CellPadding="5" />
             </div>
+
+
+            <div class="seccion-informe">
+                <h3>Informe 2: Turnos por especialidad</h3>
+                <asp:GridView ID="gvTurnosPorEspecialidad" runat="server" AutoGenerateColumns="True"
+                    CssClass="tabla-informe" EmptyDataText="Sin datos cargados para el período seleccionado."
+                    BorderWidth="1px" CellPadding="5" />
+            </div>
+
+
 
             <div class="seccion-informe">
                 <h3>Informe 3: Ausentes</h3>

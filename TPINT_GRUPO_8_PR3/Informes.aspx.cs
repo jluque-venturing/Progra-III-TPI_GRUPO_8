@@ -33,6 +33,10 @@ namespace TPINT_GRUPO_8_PR3
 
                 gvAusentes.DataSource = new DataTable();
                 gvAusentes.DataBind();
+
+                // Inicializa la grilla vacía para que no muestre datos hasta que el usuario genere el informe.
+                gvTurnosPorEspecialidad.DataSource = new DataTable();
+                gvTurnosPorEspecialidad.DataBind();
             }
         }
 
@@ -64,6 +68,8 @@ namespace TPINT_GRUPO_8_PR3
             lblMensaje.Text = "";
             MostrarPorcentajes(fechaDesde, fechaHasta);
             MostrarPacientes(fechaDesde, fechaHasta);
+            // Llama al método que obtiene y muestra en la grilla los turnos agrupados por especialidad dentro del rango de fechas seleccionado.
+            MostrarTurnosPorEspecialidad(fechaDesde, fechaHasta);
         }
 
         private void MostrarPorcentajes(DateTime desde, DateTime hasta)
@@ -113,6 +119,18 @@ namespace TPINT_GRUPO_8_PR3
 
             gvAusentes.DataSource = negocioInforme.getPacientesPorEstado(desde, hasta, "Ausente");
             gvAusentes.DataBind();
+        }
+
+        /*
+            Este codigo:
+            Se encarga de mostrar los turnos por especialidad en el GridView gvTurnosPorEspecialidad.   
+        */
+        private void MostrarTurnosPorEspecialidad(DateTime desde, DateTime hasta)
+        {
+            NegocioInforme negocioInforme = new NegocioInforme();
+
+            gvTurnosPorEspecialidad.DataSource = negocioInforme.getTurnosPorEspecialidad(desde, hasta);
+            gvTurnosPorEspecialidad.DataBind();
         }
     }
 }
