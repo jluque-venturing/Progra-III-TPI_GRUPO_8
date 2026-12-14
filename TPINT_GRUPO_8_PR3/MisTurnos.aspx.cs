@@ -46,7 +46,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
-
+            gvMisTurnos.PageIndex = 0;
+            CargarTurnos();
         }
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
@@ -65,7 +66,7 @@ namespace TPINT_GRUPO_8_PR3
             Usuario u = (Usuario)Session["usuario"];
             NegocioTurno negocioTurno = new NegocioTurno();
 
-            gvMisTurnos.DataSource = negocioTurno.filtrarPorFechas(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlAsistencia.SelectedValue);
+            gvMisTurnos.DataSource = negocioTurno.filtrarPorFechas(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlAsistencia.SelectedValue, txtBuscar.Text.Trim());
             gvMisTurnos.DataBind();
         }
 

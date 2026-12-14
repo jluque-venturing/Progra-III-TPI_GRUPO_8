@@ -37,7 +37,7 @@ namespace Datos
             return ds.ObtenerTabla("Turnos", comando);
         }
 
-        public DataTable filtrarPorFechas(string legajo, string desde, string hasta, string estado)
+        public DataTable filtrarPorFechas(string legajo, string desde, string hasta, string estado, string texto)
         {
             string consulta = @"
         SELECT
@@ -72,6 +72,11 @@ namespace Datos
             {
                 consulta += " AND T.Estado = @Estado";
                 comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
+            }
+            if (texto != "")
+            {
+                consulta += " AND (P.Nombre LIKE @Texto OR P.Apellido LIKE @Texto OR P.Dni LIKE @Texto)";
+                comando.Parameters.Add("@Texto", SqlDbType.VarChar, 60).Value = "%" + texto + "%";
             }
 
             comando.CommandText = consulta;
