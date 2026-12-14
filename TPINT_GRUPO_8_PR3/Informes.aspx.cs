@@ -140,7 +140,8 @@ namespace TPINT_GRUPO_8_PR3
 
             if (turnosPorEspecialidad.Rows.Count == 0)
             {
-                lblEspecialidadMasTurnos.Text = "Especialidad con más turnos: No hay datos para el período seleccionado.";
+                lblMensaje.Text = "No hay turnos en ese período";
+                lblEspecialidadMasTurnos.Text = "";
                 return;
             }
 
