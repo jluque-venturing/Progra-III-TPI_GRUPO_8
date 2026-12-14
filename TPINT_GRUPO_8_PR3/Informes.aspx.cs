@@ -100,6 +100,7 @@ namespace TPINT_GRUPO_8_PR3
 
             if (total == 0)
             {
+                lblMensaje.Text = "No hay turnos atendidos en ese período";
                 lblPorcentajePresentes.Text = "-- %";
                 lblPorcentajeAusentes.Text = "-- %";
                 return;
