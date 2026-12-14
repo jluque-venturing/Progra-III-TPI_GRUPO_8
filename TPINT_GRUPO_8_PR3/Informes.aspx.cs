@@ -1,6 +1,7 @@
 using Entidades;
 using Negocio;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Web.UI;
 
@@ -110,6 +111,7 @@ namespace TPINT_GRUPO_8_PR3
             lblPorcentajePresentes.Text = porcentajePresentes.ToString("0.00") + " % (" + presentes + ")";
             lblPorcentajeAusentes.Text = porcentajeAusentes.ToString("0.00") + " % (" + ausentes + ")";
         }
+
         private void MostrarPacientes(DateTime desde, DateTime hasta)
         {
             NegocioInforme negocioInforme = new NegocioInforme();
@@ -123,14 +125,48 @@ namespace TPINT_GRUPO_8_PR3
 
         /*
             Este codigo:
-            Se encarga de mostrar los turnos por especialidad en el GridView gvTurnosPorEspecialidad.   
+            Se encarga de mostrar los turnos por especialidad en el GridView gvTurnosPorEspecialidad
+            e identificar la especialidad con mayor cantidad de turnos.
         */
         private void MostrarTurnosPorEspecialidad(DateTime desde, DateTime hasta)
         {
             NegocioInforme negocioInforme = new NegocioInforme();
 
-            gvTurnosPorEspecialidad.DataSource = negocioInforme.getTurnosPorEspecialidad(desde, hasta);
+            DataTable turnosPorEspecialidad = negocioInforme.getTurnosPorEspecialidad(desde, hasta);
+
+            gvTurnosPorEspecialidad.DataSource = turnosPorEspecialidad;
             gvTurnosPorEspecialidad.DataBind();
+
+            if (turnosPorEspecialidad.Rows.Count == 0)
+            {
+                lblEspecialidadMasTurnos.Text = "Especialidad con más turnos: No hay datos para el período seleccionado.";
+                return;
+            }
+
+            int cantidadMaxima = 0;
+            List<string> especialidades = new List<string>();
+
+            foreach (DataRow fila in turnosPorEspecialidad.Rows)
+            {
+                int cantidad = Convert.ToInt32(fila["Cantidad"]);
+                string especialidad = fila["Especialidad"].ToString();
+
+                if (cantidad > cantidadMaxima)
+                {
+                    cantidadMaxima = cantidad;
+                    especialidades.Clear();
+                    especialidades.Add(especialidad);
+                }
+                else if (cantidad == cantidadMaxima)
+                {
+                    especialidades.Add(especialidad);
+                }
+            }
+
+            lblEspecialidadMasTurnos.Text =
+                "Especialidad con más turnos: " +
+                string.Join(", ", especialidades.ToArray()) +
+                " (" + cantidadMaxima + " turnos)";
         }
     }
 }

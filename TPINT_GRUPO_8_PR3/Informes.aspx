@@ -110,15 +110,16 @@
                     BorderWidth="1px" CellPadding="5" />
             </div>
 
-
             <div class="seccion-informe">
                 <h3>Informe 2: Turnos por especialidad</h3>
+                <div class="dato-informe">
+                    <asp:Label ID="lblEspecialidadMasTurnos" runat="server"
+                        Text="Especialidad con más turnos: --" />
+                </div>
                 <asp:GridView ID="gvTurnosPorEspecialidad" runat="server" AutoGenerateColumns="True"
                     CssClass="tabla-informe" EmptyDataText="Sin datos cargados para el período seleccionado."
                     BorderWidth="1px" CellPadding="5" />
             </div>
-
-
 
             <div class="seccion-informe">
                 <h3>Informe 3: Ausentes</h3>
