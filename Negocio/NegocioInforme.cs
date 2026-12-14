@@ -19,5 +19,9 @@ namespace Negocio
         {
             return dao.getAsistencia(desde, hasta);
         }
+        public DataTable getPacientesPorEstado(DateTime desde, DateTime hasta, string estado)
+        {
+            return dao.getPacientesPorEstado(desde, hasta, estado);
+        }
     }
 }

@@ -53,6 +53,16 @@ namespace Datos
             Conexion.Close();
             return ds.Tables[NombreTabla];
         }
+        public DataTable ObtenerTabla(String NombreTabla, SqlCommand Comando)
+        {
+            DataSet ds = new DataSet();
+            SqlConnection Conexion = ObtenerConexion();
+            Comando.Connection = Conexion;
+            SqlDataAdapter adp = new SqlDataAdapter(Comando);
+            adp.Fill(ds, NombreTabla);
+            Conexion.Close();
+            return ds.Tables[NombreTabla];
+        }
 
         public int EjecutarProcedimientoAlmacenado(SqlCommand Comando, String NombreSP)
         {
@@ -78,6 +88,21 @@ namespace Datos
             {
                 estado = true;
             }
+            return estado;
+        }
+
+        public Boolean existe(SqlCommand Comando)
+        {
+            Boolean estado = false;
+            SqlConnection Conexion = ObtenerConexion();
+            Comando.Connection = Conexion;
+            SqlDataReader datos = Comando.ExecuteReader();
+            if (datos.Read())
+            {
+                estado = true;
+            }
+            datos.Close();
+            Conexion.Close();
             return estado;
         }
     }

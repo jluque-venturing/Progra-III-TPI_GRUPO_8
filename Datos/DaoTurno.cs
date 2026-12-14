@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using Entidades;
 
 namespace Datos
@@ -28,8 +29,12 @@ namespace Datos
         INNER JOIN Pacientes P
             ON T.IdPaciente = P.IdPaciente
         WHERE T.Activo = 1
-        AND T.Legajo = '" + legajo + @"'";
-            return ds.ObtenerTabla("Turnos", consulta);
+        AND T.Legajo = @Legajo";
+
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+
+            return ds.ObtenerTabla("Turnos", comando);
         }
 
         public DataTable filtrarPorFechas(string legajo, string desde, string hasta, string estado)
@@ -48,45 +53,74 @@ namespace Datos
         INNER JOIN Pacientes P
             ON T.IdPaciente = P.IdPaciente
         WHERE T.Activo = 1
-        AND T.Legajo = '" + legajo.Replace("'", "''") + "'";
+        AND T.Legajo = @Legajo";
+
+            SqlCommand comando = new SqlCommand();
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
 
             if (desde != "")
             {
-                consulta += " AND T.Fecha >= '" + desde + "'";
+                consulta += " AND T.Fecha >= @Desde";
+                comando.Parameters.Add("@Desde", SqlDbType.Date).Value = DateTime.Parse(desde, CultureInfo.InvariantCulture);
             }
             if (hasta != "")
             {
-                consulta += " AND T.Fecha <= '" + hasta + "'";
+                consulta += " AND T.Fecha <= @Hasta";
+                comando.Parameters.Add("@Hasta", SqlDbType.Date).Value = DateTime.Parse(hasta, CultureInfo.InvariantCulture);
             }
             if (estado != "")
             {
-                consulta += " AND T.Estado = '" + estado.Replace("'", "''") + "'";
+                consulta += " AND T.Estado = @Estado";
+                comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
             }
 
-            return ds.ObtenerTabla("Turnos", consulta);
+            comando.CommandText = consulta;
+
+            return ds.ObtenerTabla("Turnos", comando);
         }
 
         public DataTable getHorasOcupadas(string legajo, DateTime fecha)
         {
-            string consulta = "SELECT Hora FROM Turnos WHERE Activo = 1 AND Legajo = '"
-                + legajo.Replace("'", "''") + "' AND Fecha = '" + fecha.ToString("yyyy-MM-dd") + "'";
-            return ds.ObtenerTabla("Turnos", consulta);
+            SqlCommand comando = new SqlCommand(@"
+                SELECT Hora
+                FROM Turnos
+                WHERE Activo = 1
+                AND Legajo = @Legajo
+                AND Fecha = @Fecha");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = fecha;
+
+            return ds.ObtenerTabla("Turnos", comando);
         }
 
         public bool existeTurno (Turno t)
         {
-            string consulta = "SELECT IdTurno FROM Turnos WHERE Legajo = '" + t.getLegajo().Replace("'", "''") +
-                "' AND Fecha = '" + t.getFecha().ToString("yyyy-MM-dd") + "' AND Hora = '" + t.getHora().ToString("00") + ":00:00'";
+            SqlCommand comando = new SqlCommand(@"
+                SELECT IdTurno
+                FROM Turnos
+                WHERE Legajo = @Legajo
+                AND Fecha = @Fecha
+                AND Hora = @Hora");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = t.getLegajo();
+            comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = t.getFecha();
+            comando.Parameters.Add("@Hora", SqlDbType.Time).Value = new TimeSpan(t.getHora(), 0, 0);
 
-            return ds.existe(consulta);
+            return ds.existe(comando);
         }
 
         private string generarIdTurno()
         {
-            string consulta = "SELECT ISNULL(MAX(CAST(SUBSTRING(IdTurno, 4, 5) AS INT)), 0) + 1 AS Siguiente FROM Turnos";
-            DataTable tabla = ds.ObtenerTabla("Turnos", consulta);
-            int siguiente = Convert.ToInt32(tabla.Rows[0]["Siguiente"]);
-            return "TUR" + siguiente.ToString("D5");
+            string consulta = "SELECT MAX(IdTurno) AS Ultimo FROM Turnos";
+            object ultimo = ds.ObtenerTabla("Turnos", consulta).Rows[0]["Ultimo"];
+
+            if (ultimo == DBNull.Value)
+            {
+                return "TUR00001";
+            }
+
+            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));
+            int numeroSiguiente = numeroUltimo + 1;
+            return "TUR" + numeroSiguiente.ToString("D5");
         }
 
         private void ArmarParametrosTurnoAgregar(ref SqlCommand comando, Turno t)
@@ -134,8 +168,6 @@ namespace Datos
         */
         public DataTable buscarTurnos(string texto)
         {
-            texto = texto.Replace("'", "''");
-
             string consulta = @"
         SELECT
             T.IdTurno AS IdTurno,
@@ -153,18 +185,19 @@ namespace Datos
             ON M.IdEspecialidad = E.IdEspecialidad
         WHERE T.Activo = 1
         AND (
-            P.Apellido LIKE '%" + texto + @"%'
-            OR M.Apellido LIKE '%" + texto + @"%'
+            P.Apellido LIKE @Texto
+            OR M.Apellido LIKE @Texto
         )
         ORDER BY T.Fecha, T.Hora";
 
-            return ds.ObtenerTabla("Turnos", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Texto", SqlDbType.VarChar, 200).Value = "%" + texto + "%";
+
+            return ds.ObtenerTabla("Turnos", comando);
         }
 
         public DataTable filtrarTurnos(string texto, string desde, string hasta, string idEspecialidad)
         {
-            texto = texto.Replace("'", "''");
-
             string consulta = @"
         SELECT
             T.IdTurno AS IdTurno,
@@ -182,26 +215,34 @@ namespace Datos
             ON M.IdEspecialidad = E.IdEspecialidad
         WHERE T.Activo = 1
         AND (
-            P.Apellido LIKE '%" + texto + @"%'
-            OR M.Apellido LIKE '%" + texto + @"%'
+            P.Apellido LIKE @Texto
+            OR M.Apellido LIKE @Texto
         )";
+
+            SqlCommand comando = new SqlCommand();
+            comando.Parameters.Add("@Texto", SqlDbType.VarChar, 200).Value = "%" + texto + "%";
 
             if (desde != "")
             {
-                consulta += " AND T.Fecha >= '" + desde + "'";
+                consulta += " AND T.Fecha >= @Desde";
+                comando.Parameters.Add("@Desde", SqlDbType.Date).Value = DateTime.Parse(desde, CultureInfo.InvariantCulture);
             }
             if (hasta != "")
             {
-                consulta += " AND T.Fecha <= '" + hasta + "'";
+                consulta += " AND T.Fecha <= @Hasta";
+                comando.Parameters.Add("@Hasta", SqlDbType.Date).Value = DateTime.Parse(hasta, CultureInfo.InvariantCulture);
             }
             if (idEspecialidad != "")
             {
-                consulta += " AND M.IdEspecialidad = '" + idEspecialidad.Replace("'", "''") + "'";
+                consulta += " AND M.IdEspecialidad = @IdEspecialidad";
+                comando.Parameters.Add("@IdEspecialidad", SqlDbType.Char, 8).Value = idEspecialidad;
             }
 
             consulta += " ORDER BY T.Fecha, T.Hora";
 
-            return ds.ObtenerTabla("Turnos", consulta);
+            comando.CommandText = consulta;
+
+            return ds.ObtenerTabla("Turnos", comando);
         }
     }
 }

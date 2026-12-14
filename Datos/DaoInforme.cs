@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data;
+using System.Data.SqlClient;
 
 namespace Datos
 {
@@ -17,18 +18,43 @@ namespace Datos
         {
             string consulta = @"
                 SELECT
-                    COUNT(*) AS TotalAtendidos,
-                    ISNULL(SUM(CASE WHEN Estado = 'Presente' THEN 1 ELSE 0 END), 0) AS Presentes,
-                    ISNULL(SUM(CASE WHEN Estado = 'Ausente' THEN 1 ELSE 0 END), 0) AS Ausentes,
-                    CAST(SUM(CASE WHEN Estado = 'Presente' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS DECIMAL(5, 2)) AS PorcentajePresentes,
-                    CAST(SUM(CASE WHEN Estado = 'Ausente' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(*), 0) AS DECIMAL(5, 2)) AS PorcentajeAusentes
+                    Estado,
+                    COUNT(*) AS Cantidad
                 FROM Turnos
                 WHERE Activo = 1
-                AND Estado IN ('Presente', 'Ausente')
-                AND Fecha BETWEEN '" + desde.ToString("yyyy-MM-dd") + @"'
-                AND '" + hasta.ToString("yyyy-MM-dd") + "'";
+                  AND Estado IN ('Presente', 'Ausente')
+                  AND Fecha BETWEEN @Desde AND @Hasta
+                GROUP BY Estado";
 
-            return ds.ObtenerTabla("Asistencia", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Desde", SqlDbType.Date).Value = desde;
+            comando.Parameters.Add("@Hasta", SqlDbType.Date).Value = hasta;
+
+            return ds.ObtenerTabla("Asistencia", comando);
+        }
+
+        public DataTable getPacientesPorEstado(DateTime desde, DateTime hasta, string estado)
+        {
+            string consulta = @"
+                SELECT
+                    P.Dni,
+                    P.Apellido,
+                    P.Nombre,
+                    FORMAT(T.Fecha, 'dd/MM/yyyy') AS Fecha,
+                    T.Hora
+                FROM Turnos T
+                INNER JOIN Pacientes P ON P.IdPaciente = T.IdPaciente
+                WHERE T.Activo = 1
+                  AND T.Estado = @Estado
+                  AND T.Fecha BETWEEN @Desde AND @Hasta
+                ORDER BY T.Fecha, T.Hora";
+
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Estado", SqlDbType.VarChar, 10).Value = estado;
+            comando.Parameters.Add("@Desde", SqlDbType.Date).Value = desde;
+            comando.Parameters.Add("@Hasta", SqlDbType.Date).Value = hasta;
+
+            return ds.ObtenerTabla("Pacientes" + estado, comando);
         }
     }
 }

@@ -36,12 +36,15 @@ namespace Datos
             ON L.IdProvincia = PR.IdProvincia
         WHERE M.Activo = 1
         AND (
-            M.Nombre LIKE '%" + filtro.Replace("'", "''") + @"%'
-            OR M.Apellido LIKE '%" + filtro.Replace("'", "''") + @"%'
-            OR M.Legajo LIKE '%" + filtro.Replace("'", "''") + @"%'
+            M.Nombre LIKE @Filtro
+            OR M.Apellido LIKE @Filtro
+            OR M.Legajo LIKE @Filtro
         )";
 
-            return ds.ObtenerTabla("Medicos", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Filtro", SqlDbType.VarChar, 200).Value = "%" + filtro + "%";
+
+            return ds.ObtenerTabla("Medicos", comando);
         }
 
         public DataTable getTablaMedicos()
@@ -98,50 +101,73 @@ namespace Datos
                 INNER JOIN Provincias PR
                     ON L.IdProvincia = PR.IdProvincia
                 WHERE M.Activo = 1
-                AND M.IdEspecialidad = '" + idEspecialidad.Replace("'", "''") + @"'
+                AND M.IdEspecialidad = @IdEspecialidad
                 AND (
-                    M.Nombre LIKE '%" + filtro.Replace("'", "''") + @"%'
-                    OR M.Apellido LIKE '%" + filtro.Replace("'", "''") + @"%'
-                    OR M.Legajo LIKE '%" + filtro.Replace("'", "''") + @"%'
+                    M.Nombre LIKE @Filtro
+                    OR M.Apellido LIKE @Filtro
+                    OR M.Legajo LIKE @Filtro
                 )";
 
-            return ds.ObtenerTabla("Medicos", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@IdEspecialidad", SqlDbType.Char, 8).Value = idEspecialidad;
+            comando.Parameters.Add("@Filtro", SqlDbType.VarChar, 200).Value = "%" + filtro + "%";
+
+            return ds.ObtenerTabla("Medicos", comando);
         }
 
         public bool atiendeElDia(string legajo, string dia)
         {
-            string consulta = "SELECT Legajo FROM MedicoHorarios WHERE Legajo = '" +
-                legajo.Replace("'", "''") + "' AND Dia = '" + dia + "'";
+            SqlCommand comando = new SqlCommand(@"
+                SELECT Legajo
+                FROM MedicoHorarios
+                WHERE Legajo = @Legajo
+                AND Dia = @Dia");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            comando.Parameters.Add("@Dia", SqlDbType.VarChar, 10).Value = dia;
 
-            return ds.existe(consulta);
+            return ds.existe(comando);
         }
 
         public DataTable getHorarioDelDia(string legajo, string dia)
         {
-            string consulta = "SELECT HoraDesde, HoraHasta FROM MedicoHorarios WHERE Legajo = '" +
-                legajo.Replace("'", "''") + "' AND Dia = '" + dia + "'";
+            SqlCommand comando = new SqlCommand(@"
+                SELECT HoraDesde, HoraHasta
+                FROM MedicoHorarios
+                WHERE Legajo = @Legajo
+                AND Dia = @Dia");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            comando.Parameters.Add("@Dia", SqlDbType.VarChar, 10).Value = dia;
 
-            return ds.ObtenerTabla("MedicoHorarios", consulta);
+            return ds.ObtenerTabla("MedicoHorarios", comando);
         }
 
         public bool existeLegajo(string legajo)
         {
-            string consulta = "SELECT Legajo FROM Medicos WHERE Legajo = '" + legajo + "'";
-            return ds.existe(consulta);
+            SqlCommand comando = new SqlCommand("SELECT Legajo FROM Medicos WHERE Legajo = @Legajo");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            return ds.existe(comando);
         }
 
         public bool existeDNI(string dni)
         {
-            string consulta = "SELECT Dni FROM Medicos WHERE Dni = '" + dni + "'";
-            return ds.existe(consulta);
+            SqlCommand comando = new SqlCommand("SELECT Dni FROM Medicos WHERE Dni = @Dni");
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = dni;
+            return ds.existe(comando);
         }
 
         private string generarIdHorario()
         {
-            string consulta = "SELECT ISNULL (MAX(CAST(SUBSTRING(IdMedicoHorario, 4, 5) AS INT)), 0) + 1 AS Siguiente FROM MedicoHorarios";
-            DataTable tabla = ds.ObtenerTabla("MedicoHorarios", consulta);
-            int siguiente = Convert.ToInt32(tabla.Rows[0]["Siguiente"]);
-            return "HOR" + siguiente.ToString("D5");
+            string consulta = "SELECT MAX(IdMedicoHorario) AS Ultimo FROM MedicoHorarios";
+            object ultimo = ds.ObtenerTabla("MedicoHorarios", consulta).Rows[0]["Ultimo"];
+
+            if (ultimo == DBNull.Value)
+            {
+                return "HOR00001";
+            }
+
+            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));
+            int numeroSiguiente = numeroUltimo + 1;
+            return "HOR" + numeroSiguiente.ToString("D5");
         }
 
         private void ArmarParametrosHorarioAgregar(ref SqlCommand comando, string legajo, string dia, TimeSpan desde, TimeSpan hasta)
@@ -163,12 +189,13 @@ namespace Datos
 
         public bool existeUsuario(string usuario)
         {
-            string usuarioEscapado = usuario.Replace("'", "''");
+            SqlCommand comandoMedicos = new SqlCommand("SELECT Usuario FROM Medicos WHERE Usuario = @Usuario");
+            comandoMedicos.Parameters.Add("@Usuario", SqlDbType.VarChar, 30).Value = usuario;
 
-            string consultaMedicos = "SELECT Usuario FROM Medicos WHERE Usuario = '" + usuarioEscapado + "'";
-            string consultaAdmins = "SELECT Usuario FROM Administradores WHERE Usuario = '" + usuarioEscapado + "'";
+            SqlCommand comandoAdmins = new SqlCommand("SELECT Usuario FROM Administradores WHERE Usuario = @Usuario");
+            comandoAdmins.Parameters.Add("@Usuario", SqlDbType.VarChar, 30).Value = usuario;
 
-            return ds.existe(consultaMedicos) || ds.existe(consultaAdmins);
+            return ds.existe(comandoMedicos) || ds.existe(comandoAdmins);
         }
 
         private void ArmarParametrosMedicoAgregar(ref SqlCommand comando, Entidades.Medico m)
@@ -207,17 +234,23 @@ namespace Datos
                     M.Direccion, M.Email, M.Telefono, M.IdLocalidad, L.IdProvincia, M.IdEspecialidad
                 FROM Medicos M
                 INNER JOIN Localidades L ON M.IdLocalidad = L.IdLocalidad
-                WHERE M.Legajo = '" + legajo.Replace("'", "''") + "'";
+                WHERE M.Legajo = @Legajo";
 
-            return ds.ObtenerTabla("Medico", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+
+            return ds.ObtenerTabla("Medico", comando);
         }
 
         public DataTable getHorarios(string legajo)
         {
-            string consulta = "SELECT Dia, HoraDesde, HoraHasta FROM MedicoHorarios WHERE Legajo = '"
-                + legajo.Replace("'", "''") + "'";
+            SqlCommand comando = new SqlCommand(@"
+                SELECT Dia, HoraDesde, HoraHasta
+                FROM MedicoHorarios
+                WHERE Legajo = @Legajo");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
 
-            return ds.ObtenerTabla("MedicoHorarios", consulta);
+            return ds.ObtenerTabla("MedicoHorarios", comando);
         }
 
         private void armarParametrosModificar(ref SqlCommand comando, Medico m)
@@ -259,8 +292,9 @@ namespace Datos
 
         public string getUsuarioPorLegajo(string legajo)
         {
-            string consulta = "SELECT Usuario FROM Medicos WHERE Legajo = '" + legajo.Replace("'", "''") + "'";
-            DataTable tabla = ds.ObtenerTabla("Medicos", consulta);
+            SqlCommand comando = new SqlCommand("SELECT Usuario FROM Medicos WHERE Legajo = @Legajo");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            DataTable tabla = ds.ObtenerTabla("Medicos", comando);
 
             if (tabla.Rows.Count == 0 || tabla.Rows[0]["Usuario"] == DBNull.Value)
             {

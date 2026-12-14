@@ -1,4 +1,5 @@
 ﻿using Entidades;
+using System;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -36,8 +37,6 @@ namespace Datos
 
         public DataTable buscarPacientes(string filtro)
         {
-            string texto = filtro.Replace("'", "''");
-
             string consulta = @"
                 SELECT
                     P.IdPaciente AS idPaciente,
@@ -58,34 +57,45 @@ namespace Datos
                 INNER JOIN Provincias PR
                     ON L.IdProvincia = PR.IdProvincia
                 WHERE P.Activo = 1
-                  AND (P.Nombre LIKE '%" + texto + @"%'
-                    OR P.Apellido LIKE '%" + texto + @"%'
-                    OR P.Dni LIKE '%" + texto + @"%')";
+                  AND (P.Nombre LIKE @Filtro
+                    OR P.Apellido LIKE @Filtro
+                    OR P.Dni LIKE @Filtro)";
 
-            return ds.ObtenerTabla("Pacientes", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@Filtro", SqlDbType.VarChar, 200).Value = "%" + filtro + "%";
+
+            return ds.ObtenerTabla("Pacientes", comando);
         }
 
         public bool existePaciente(string dni)
         {
-            string consulta = "SELECT Dni FROM Pacientes WHERE Dni = '" + dni + "'";
+            SqlCommand comando = new SqlCommand("SELECT Dni FROM Pacientes WHERE Dni = @Dni");
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = dni;
 
-            return ds.existe(consulta);
+            return ds.existe(comando);
         }
 
         public DataTable getPacientePorDni(string dni)
         {
-            string consulta = "SELECT IdPaciente, Nombre, Apellido, Activo FROM Pacientes WHERE Dni = '" + dni.Replace("'", "''") + "'";
+            SqlCommand comando = new SqlCommand("SELECT IdPaciente, Nombre, Apellido, Activo FROM Pacientes WHERE Dni = @Dni");
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = dni;
 
-            return ds.ObtenerTabla("Paciente", consulta);
+            return ds.ObtenerTabla("Paciente", comando);
         }
 
         public string generarIdPaciente()
         {
-            string consulta = @"
-                SELECT 'PAC' + RIGHT('00000' + CAST(ISNULL(MAX(CAST(SUBSTRING(IdPaciente, 4, 5) AS INT)), 0) + 1 AS VARCHAR(5)), 5) AS Id
-                FROM Pacientes";
+            string consulta = "SELECT MAX(IdPaciente) AS Ultimo FROM Pacientes";
+            object ultimo = ds.ObtenerTabla("Pacientes", consulta).Rows[0]["Ultimo"];
 
-            return ds.ObtenerTabla("IdPaciente", consulta).Rows[0]["Id"].ToString();
+            if (ultimo == DBNull.Value)
+            {
+                return "PAC00001";
+            }
+
+            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));
+            int numeroSiguiente = numeroUltimo + 1;
+            return "PAC" + numeroSiguiente.ToString("D5");
         }
 
         public int agregarPaciente(Paciente p)
@@ -153,16 +163,17 @@ namespace Datos
             string consulta = @"
         SELECT IdLocalidad, Nombre
         FROM Localidades
-        WHERE IdProvincia = '" + idProvincia + @"'
+        WHERE IdProvincia = @IdProvincia
         ORDER BY Nombre";
 
-            return ds.ObtenerTabla("Localidades", consulta);
+            SqlCommand comando = new SqlCommand(consulta);
+            comando.Parameters.Add("@IdProvincia", SqlDbType.Char, 8).Value = idProvincia;
+
+            return ds.ObtenerTabla("Localidades", comando);
         }
 
         public DataTable filtrarPacientes(string filtro, string idProvincia, string sexo)
         {
-            string texto = filtro.Replace("'", "''");
-
             string consulta = @"
         SELECT
             P.IdPaciente AS idPaciente,
@@ -183,22 +194,28 @@ namespace Datos
         INNER JOIN Provincias PR
             ON L.IdProvincia = PR.IdProvincia
         WHERE P.Activo = 1
-          AND (P.Nombre LIKE '%" + texto + @"%'
-            OR P.Apellido LIKE '%" + texto + @"%'
-            OR P.Dni LIKE '%" + texto + @"%')";
+          AND (P.Nombre LIKE @Filtro
+            OR P.Apellido LIKE @Filtro
+            OR P.Dni LIKE @Filtro)";
+
+            SqlCommand comando = new SqlCommand();
+            comando.Parameters.Add("@Filtro", SqlDbType.VarChar, 200).Value = "%" + filtro + "%";
 
             if (idProvincia != "")
             {
-                consulta += " AND PR.IdProvincia = '" + idProvincia.Replace("'", "''") + "'";
-
+                consulta += " AND PR.IdProvincia = @IdProvincia";
+                comando.Parameters.Add("@IdProvincia", SqlDbType.Char, 8).Value = idProvincia;
             }
 
             if (sexo != "")
             {
-                consulta += " AND P.Sexo = '" + sexo.Replace("'", "''") + "'";
+                consulta += " AND P.Sexo = @Sexo";
+                comando.Parameters.Add("@Sexo", SqlDbType.Char, 1).Value = sexo;
             }
 
-            return ds.ObtenerTabla("Pacientes", consulta);
+            comando.CommandText = consulta;
+
+            return ds.ObtenerTabla("Pacientes", comando);
         }
     }
 }

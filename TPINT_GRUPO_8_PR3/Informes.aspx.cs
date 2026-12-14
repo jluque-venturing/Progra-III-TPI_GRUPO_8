@@ -63,24 +63,56 @@ namespace TPINT_GRUPO_8_PR3
 
             lblMensaje.Text = "";
             MostrarPorcentajes(fechaDesde, fechaHasta);
+            MostrarPacientes(fechaDesde, fechaHasta);
         }
 
         private void MostrarPorcentajes(DateTime desde, DateTime hasta)
         {
             NegocioInforme negocioInforme = new NegocioInforme();
-            DataRow fila = negocioInforme.getAsistencia(desde, hasta).Rows[0];
+            DataTable asistencia = negocioInforme.getAsistencia(desde, hasta);
 
-            lblTotal.Text = fila["TotalAtendidos"].ToString();
+            int presentes = 0;
+            int ausentes = 0;
 
-            if (fila["PorcentajePresentes"] == DBNull.Value)
+            foreach (DataRow fila in asistencia.Rows)
+            {
+                int cantidad = Convert.ToInt32(fila["Cantidad"]);
+
+                if (fila["Estado"].ToString() == "Presente")
+                {
+                    presentes = cantidad;
+                }
+                else if (fila["Estado"].ToString() == "Ausente")
+                {
+                    ausentes = cantidad;
+                }
+            }
+
+            int total = presentes + ausentes;
+            lblTotal.Text = total.ToString();
+
+            if (total == 0)
             {
                 lblPorcentajePresentes.Text = "-- %";
                 lblPorcentajeAusentes.Text = "-- %";
                 return;
             }
 
-            lblPorcentajePresentes.Text = Convert.ToDecimal(fila["PorcentajePresentes"]).ToString("0.00") + " % (" + fila["Presentes"] + ")";
-            lblPorcentajeAusentes.Text = Convert.ToDecimal(fila["PorcentajeAusentes"]).ToString("0.00") + " % (" + fila["Ausentes"] + ")";
+            decimal porcentajePresentes = presentes * 100m / total;
+            decimal porcentajeAusentes = ausentes * 100m / total;
+
+            lblPorcentajePresentes.Text = porcentajePresentes.ToString("0.00") + " % (" + presentes + ")";
+            lblPorcentajeAusentes.Text = porcentajeAusentes.ToString("0.00") + " % (" + ausentes + ")";
+        }
+        private void MostrarPacientes(DateTime desde, DateTime hasta)
+        {
+            NegocioInforme negocioInforme = new NegocioInforme();
+
+            gvPresentes.DataSource = negocioInforme.getPacientesPorEstado(desde, hasta, "Presente");
+            gvPresentes.DataBind();
+
+            gvAusentes.DataSource = negocioInforme.getPacientesPorEstado(desde, hasta, "Ausente");
+            gvAusentes.DataBind();
         }
     }
 }
