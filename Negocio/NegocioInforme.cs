@@ -23,5 +23,15 @@ namespace Negocio
         {
             return dao.getPacientesPorEstado(desde, hasta, estado);
         }
+
+        /*
+            Este codigo: 
+            Recibe las fechas y delega las consultas a DaoInformes, manteniendo la separacion
+            entre las capas de negocio y datos. 
+        */
+        public DataTable getTurnosPorEspecialidad(DateTime desde, DateTime hasta)
+        {
+            return dao.getTurnosPorEspecialidad(desde, hasta);
+        }
     }
 }
