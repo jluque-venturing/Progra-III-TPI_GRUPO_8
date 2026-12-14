@@ -426,7 +426,7 @@
                    <asp:Label ID="lblClaveMod" runat="server" Text="Contraseña"></asp:Label>
                 </td>
                 <td>
-                        <asp:TextBox ID="txtClaveMod" runat="server" MaxLength="30"></asp:TextBox>
+                        <asp:TextBox ID="txtClaveMod" runat="server" TextMode="Password" MaxLength="30"></asp:TextBox>
 </td>
 <td>
     <asp:RequiredFieldValidator ID="rfvClaveMod" runat="server" ControlToValidate="txtClaveMod"
