@@ -198,7 +198,7 @@ namespace Datos
             return ds.existe(comandoMedicos) || ds.existe(comandoAdmins);
         }
 
-        private void ArmarParametrosMedicoAgregar(ref SqlCommand comando, Entidades.Medico m)
+        private void ArmarParametrosMedicoAgregar(SqlCommand comando, Entidades.Medico m)
         {
             comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = m.getLegajo();
             comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = m.getDni();
