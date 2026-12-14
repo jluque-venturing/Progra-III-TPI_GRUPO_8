@@ -223,7 +223,7 @@ namespace Datos
         public int agregarMedico(Entidades.Medico m)
         {
             SqlCommand comando = new SqlCommand();
-            ArmarParametrosMedicoAgregar(ref comando, m);
+            ArmarParametrosMedicoAgregar(comando, m);
             return ds.EjecutarProcedimientoAlmacenado(comando, "spAgregarMedico");
         }
 
