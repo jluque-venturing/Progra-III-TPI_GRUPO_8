@@ -116,6 +116,12 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
+        protected void btnLimpiar_Click(object sender, EventArgs e)
+        {
+            LimpiarControles();
+            lblMensaje.Text = "";
+        }
+
         private void LimpiarControles()
         {
             txtDni.Text = "";
@@ -256,6 +262,9 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void gvPacientes_RowUpdating(object sender, GridViewUpdateEventArgs e)
         {
+            if (!Page.IsValid)
+                return;
+
             GridViewRow fila = gvPacientes.Rows[e.RowIndex];
 
             Paciente p = new Paciente();
