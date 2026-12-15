@@ -109,6 +109,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             ddlMedico.Items.Clear();
             ddlMedico.Items.Add(new ListItem("-- Seleccionar --", "0"));
+            LimpiarHorarios();
 
             if (ddlEspecialidad.SelectedValue == "0") return;
 
@@ -122,11 +123,31 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
-        // Limpia los horarios y carga los disponibles para el médico y la fecha seleccionados.
+        // Los horarios dependen del médico: si cambia, se vuelven a cargar.
+        protected void ddlMedico_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            LimpiarHorarios();
+
+            if (txtFecha.Text != "")
+                CargarHorarios();
+        }
+
         protected void txtFecha_TextChanged(object sender, EventArgs e)
         {
+            CargarHorarios();
+        }
+
+        private void LimpiarHorarios()
+        {
+            lblMensajeFecha.Text = "";
             ddlHorario.Items.Clear();
             ddlHorario.Items.Add(new ListItem("-- Seleccionar --", "0"));
+        }
+
+        // Limpia los horarios y carga los disponibles para el médico y la fecha seleccionados.
+        private void CargarHorarios()
+        {
+            LimpiarHorarios();
 
             if (!ValidarFecha()) return;
 
@@ -168,7 +189,7 @@ namespace TPINT_GRUPO_8_PR3
         // Valida los datos ingresados y solicita la asignación del turno.
         protected void btnAsignar_Click(object sender, EventArgs e)
         {
-            if (!Page.IsValid)
+            if (!Page.IsValid || !ValidarFecha())
                 return;
 
             if (ViewState["IdPaciente"] == null)
@@ -206,9 +227,7 @@ namespace TPINT_GRUPO_8_PR3
             ddlMedico.Items.Clear();
             ddlMedico.Items.Add(new ListItem("-- Seleccionar --", "0"));
             txtFecha.Text = "";
-            lblMensajeFecha.Text = "";
-            ddlHorario.Items.Clear();
-            ddlHorario.Items.Add(new ListItem("-- Seleccionar --", "0"));
+            LimpiarHorarios();
             txtDNI.Text = "";
             ViewState["IdPaciente"] = null;
             lblPaciente.ForeColor = System.Drawing.Color.Black;

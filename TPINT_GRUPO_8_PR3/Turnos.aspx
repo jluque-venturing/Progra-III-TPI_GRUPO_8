@@ -67,7 +67,7 @@
                 </td>
 
                 <td class="auto-style3">
-                    <asp:DropDownList ID="ddlMedico" runat="server">
+                    <asp:DropDownList ID="ddlMedico" runat="server" AutoPostBack="True" OnSelectedIndexChanged="ddlMedico_SelectedIndexChanged">
                         <asp:ListItem Text="-- Seleccionar --" Value="0"/>
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvMedico" runat="server" ControlToValidate="ddlMedico" InitialValue="0"
