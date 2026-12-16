@@ -12,6 +12,11 @@ namespace TPINT_GRUPO_8_PR3
 {
     public partial class Turnos : System.Web.UI.Page
     {
+        private NegocioTurno negocioTurno = new NegocioTurno();
+        private NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
+        private NegocioMedico negocioMedico = new NegocioMedico();
+        private NegocioPaciente negocioPaciente = new NegocioPaciente();
+
         // Verifica que el usuario tenga una sesión iniciada y sea administrador.
         // En la primera carga muestra los turnos y carga las especialidades.
         protected void Page_Load(object sender, EventArgs e)
@@ -57,8 +62,6 @@ namespace TPINT_GRUPO_8_PR3
         // Si el campo está vacío, muestra todos los turnos activos.
         private void cargarGvTurnos()
         {
-            NegocioTurno negocioTurno = new NegocioTurno();
-
             DataTable dt = negocioTurno.filtrarTurnosDeTodosLosMedicos(txtBuscarTurno.Text.Trim(), LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlFiltroEspecialidad.SelectedValue);
 
             gvTurnos.DataSource = dt;
@@ -84,7 +87,6 @@ namespace TPINT_GRUPO_8_PR3
 
         private void cargarFiltroEspecialidades()
         {
-            NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
             ddlFiltroEspecialidad.DataSource = negocioEspecialidad.getTabla();
             ddlFiltroEspecialidad.DataTextField = "Nombre";
             ddlFiltroEspecialidad.DataValueField = "IdEspecialidad";
@@ -93,17 +95,15 @@ namespace TPINT_GRUPO_8_PR3
 
         private DateTime? LeerFecha(TextBox txt)
         {
-            DateTime fecha;
-            if (DateTime.TryParse(txt.Text, out fecha))
-                return fecha;
-            return null;
+            if (txt.Text == "")
+                return null;
+
+            return Convert.ToDateTime(txt.Text);
         }
 
         // Obtiene las especialidades disponibles y las carga en el DropDownList.
         private void cargarEspecialidades()
         {
-            NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
-
             ddlEspecialidad.DataSource = negocioEspecialidad.getTabla();
             ddlEspecialidad.DataTextField = "Nombre";
             ddlEspecialidad.DataValueField = "IdEspecialidad";
@@ -119,7 +119,6 @@ namespace TPINT_GRUPO_8_PR3
 
             if (ddlEspecialidad.SelectedValue == "0") return;
 
-            NegocioMedico negocioMedico = new NegocioMedico();
             DataTable medicos = negocioMedico.filtrarPorEspecialidad("", ddlEspecialidad.SelectedValue);
 
             foreach (DataRow fila in medicos.Rows)
@@ -157,7 +156,6 @@ namespace TPINT_GRUPO_8_PR3
 
             if (!ValidarFecha()) return;
 
-            NegocioMedico negocioMedico = new NegocioMedico();
 
             foreach (string hora in negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, DateTime.Parse(txtFecha.Text)))
                 ddlHorario.Items.Add(new ListItem(hora, hora));
@@ -172,7 +170,6 @@ namespace TPINT_GRUPO_8_PR3
             if (!Page.IsValid)
                 return;
 
-            NegocioPaciente negocioPaciente = new NegocioPaciente();
             Paciente p = negocioPaciente.buscarPorDni(txtDNI.Text.Trim());
 
             if (p == null)
@@ -211,7 +208,6 @@ namespace TPINT_GRUPO_8_PR3
             t.setFecha(DateTime.Parse(txtFecha.Text));
             t.setHora(TimeSpan.Parse(ddlHorario.SelectedValue).Hours);
 
-            NegocioTurno negocioTurno = new NegocioTurno();
 
             if (negocioTurno.agregarTurnoSiEstaLibre(t))
             {
@@ -246,13 +242,13 @@ namespace TPINT_GRUPO_8_PR3
         {
             lblMensajeFecha.Text = "";
 
-            DateTime fecha;
-
-            if (!DateTime.TryParse(txtFecha.Text, out fecha))
+            if (txtFecha.Text == "")
             {
                 lblMensajeFecha.Text = "Seleccione una fecha";
                 return false;
             }
+
+            DateTime fecha = Convert.ToDateTime(txtFecha.Text);
 
             if (fecha.Date < DateTime.Today)
             {
@@ -266,7 +262,6 @@ namespace TPINT_GRUPO_8_PR3
                 return false;
             }
 
-            NegocioMedico negocioMedico = new NegocioMedico();
 
             if (!negocioMedico.atiendeElDia(ddlMedico.SelectedValue, fecha))
             {

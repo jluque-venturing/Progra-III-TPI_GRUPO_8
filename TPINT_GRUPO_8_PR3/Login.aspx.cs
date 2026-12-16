@@ -18,20 +18,19 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnIngresar_Click(object sender, EventArgs e)
         {
-            lblMensaje.Text = string.Empty;
-
             if (!Page.IsValid)
                 return;
+            lblMensaje.Text = string.Empty;
 
-            NegocioUsuario neg = new NegocioUsuario();
+            NegocioUsuario negocioUsuario = new NegocioUsuario();
             string usuario = txtUsuario.Text.Trim();
-            string contrasenia = txtContrasena.Text;
+            string contrasenia = txtContrasena.Text.Trim();
 
-            Usuario u = neg.login(usuario, contrasenia);
+            Usuario u = negocioUsuario.login(usuario, contrasenia);
 
             if (u == null)
             {
-                if (neg.medicoEstaDadoDeBaja(usuario, contrasenia))
+                if (negocioUsuario.medicoEstaDadoDeBaja(usuario, contrasenia))
                     lblMensaje.Text = "El usuario está dado de baja";
                 else
                     lblMensaje.Text = "Usuario o contraseña incorrectos";
@@ -47,5 +46,5 @@ namespace TPINT_GRUPO_8_PR3
             else
                 Response.Redirect("MisTurnos.aspx");
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

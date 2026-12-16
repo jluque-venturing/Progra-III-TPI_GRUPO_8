@@ -98,13 +98,8 @@ namespace TPINT_GRUPO_8_PR3
             // Si hay un paciente seleccionado, el DNI (clave) sale del estado guardado y no del TextBox deshabilitado
             bool modificando = ViewState["DniSeleccionado"] != null;
 
-            DateTime fechaNacimiento;
-            if (!DateTime.TryParse(txtFechaNacimiento.Text, out fechaNacimiento))
-            {
-                lblMensaje.ForeColor = System.Drawing.Color.Red;
-                lblMensaje.Text = "Ingrese una fecha de nacimiento válida";
-                return;
-            }
+            // rfvFechaNacimiento asegura que haya un valor y TextMode="Date" asegura el formato
+            DateTime fechaNacimiento = Convert.ToDateTime(txtFechaNacimiento.Text);
 
             Paciente p = new Paciente();
             p.setDni(modificando ? ViewState["DniSeleccionado"].ToString() : txtDni.Text.Trim());
@@ -208,11 +203,8 @@ namespace TPINT_GRUPO_8_PR3
 
             // La grilla muestra dd/MM/yyyy, pero un TextBox con TextMode="Date" requiere yyyy-MM-dd
             string fechaGrilla = ((Label)fila.FindControl("lblFechaNacimiento")).Text;
-            DateTime fecha;
-            if (DateTime.TryParseExact(fechaGrilla, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
-            {
-                txtFechaNacimiento.Text = fecha.ToString("yyyy-MM-dd");
-            }
+            DateTime fecha = DateTime.ParseExact(fechaGrilla, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            txtFechaNacimiento.Text = fecha.ToString("yyyy-MM-dd");
 
             // La grilla solo tiene los nombres, por eso se busca el ítem por texto
             SeleccionarPorTexto(ddlProvincia, ((Label)fila.FindControl("lblProvincia")).Text);
@@ -336,14 +328,8 @@ namespace TPINT_GRUPO_8_PR3
             p.setNacionalidad(txtNacionalidad.Text.Trim());
 
             TextBox txtFechaNacimiento = (TextBox)fila.FindControl("txtFechaNacimientoEditar");
-            DateTime fechaNacimiento;
-            if (!DateTime.TryParse(txtFechaNacimiento.Text, out fechaNacimiento))
-            {
-                lblMensaje.Text = "Ingrese una fecha de nacimiento válida";
-                e.Cancel = true;
-                return;
-            }
-            p.setFechaNacimiento(fechaNacimiento);
+            // rfvFechaNacimientoEditar ya se validó en Page.Validate("EditarPaciente")
+            p.setFechaNacimiento(Convert.ToDateTime(txtFechaNacimiento.Text));
 
             TextBox txtDireccion = (TextBox)fila.FindControl("txtDireccionEditar");
             p.setDireccion(txtDireccion.Text.Trim());

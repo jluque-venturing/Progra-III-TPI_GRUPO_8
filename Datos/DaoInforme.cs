@@ -9,17 +9,30 @@ namespace Datos
         
         /*
             Este codigo: 
-            Implementa la capa de datos de informe 1. 
-            Consulta la base de datos y devuelve la asistencia. 
+            Implementa la capa de datos de informe 1.
+            Consulta la base de datos y devuelve la asistencia.
          */
         private AccesoDatos ds = new AccesoDatos();
 
+        /*
+            Devuelve una fila por estado (Presente / Ausente) con su cantidad de turnos
+            y el porcentaje que representa sobre el total de turnos atendidos del rango.
+            Si no hay turnos atendidos en el rango, devuelve 0 filas.
+         */
         public DataTable getAsistencia(DateTime desde, DateTime hasta)
         {
             string consulta = @"
+                DECLARE @TotalAtendidos INT;
+
+                SELECT @TotalAtendidos = COUNT(*)
+                FROM Turnos
+                WHERE Activo = 1
+                  AND Estado IN ('Presente', 'Ausente')
+                  AND Fecha BETWEEN @Desde AND @Hasta;
                 SELECT
                     Estado,
-                    COUNT(*) AS Cantidad
+                    COUNT(*) AS Cantidad,
+                    CAST(COUNT(*) * 100.0 / @TotalAtendidos AS DECIMAL(5, 2)) AS Porcentaje
                 FROM Turnos
                 WHERE Activo = 1
                   AND Estado IN ('Presente', 'Ausente')

@@ -167,21 +167,36 @@ namespace Negocio
             return daoMedico.getHorarios(legajo);
         }
 
-        public bool modificarMedico(Medico m)
+        public enum ResultadoModificacion
+        {
+            Modificado,
+            MedicoNoEncontrado,
+            DniRepetido,
+            ErrorAlGuardar
+        }
+
+        public ResultadoModificacion modificarMedico(Medico m)
         {
             DataTable medicoOriginal = daoMedico.getMedicoPorLegajo(m.getLegajo());
             if (medicoOriginal.Rows.Count == 0)
             {
-                return false;
+                return ResultadoModificacion.MedicoNoEncontrado;
             }
 
+            // Solo se controla el DNI si se cambió; si es el mismo de antes, no está repetido.
             string dniOriginal = medicoOriginal.Rows[0]["Dni"].ToString().Trim();
-            if (dniOriginal != m.getDni() && daoMedico.existeDNI(m.getDni()))
+            bool cambioElDni = dniOriginal != m.getDni();
+            if (cambioElDni && daoMedico.existeDNI(m.getDni()))
             {
-                return false;
+                return ResultadoModificacion.DniRepetido;
             }
 
-            return daoMedico.modificarMedico(m) == 1;
+            int filasModificadas = daoMedico.modificarMedico(m);
+            if (filasModificadas == 1)
+            {
+                return ResultadoModificacion.Modificado;
+            }
+            return ResultadoModificacion.ErrorAlGuardar;
         }
 
         public bool modificarHorarios(string legajo, List<string> dias, TimeSpan desde, TimeSpan hasta)

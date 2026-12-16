@@ -12,30 +12,25 @@ namespace TPINT_GRUPO_8_PR3
     {
         private NegocioMedico negocio = new NegocioMedico();
         private NegocioPaciente negocioPaciente = new NegocioPaciente();
+        private NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
 
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario u = (Usuario)Session["usuario"];
 
-            if (u == null)
+            if (u == null || u.Tipo != 'A')
             {
                 Response.Redirect("Login.aspx");
                 return;
             }
 
-            if (u.Tipo != 'A')
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
-
-            lblUsuarioLogueado.Text = u.Nombre + " " + u.Apellido;
+            lblUsuarioLogueado.Text = "Administrador: " + u.Nombre + " " + u.Apellido;
 
             if (!IsPostBack)
             {
                 CargarEspecialidades();
                 CargarProvincias();
-                CargarMedicos("");
+                MostrarMedicosFiltrados("");
             }
         }
 
@@ -47,17 +42,18 @@ namespace TPINT_GRUPO_8_PR3
 
         private void CargarEspecialidades()
         {
-            NegocioEspecialidad negocioEspecialidad = new NegocioEspecialidad();
-
-            ddlFiltrarEspecialidad.DataSource = negocioEspecialidad.getTabla();
-            ddlFiltrarEspecialidad.DataTextField = "Nombre";
-            ddlFiltrarEspecialidad.DataValueField = "IdEspecialidad";
-            ddlFiltrarEspecialidad.DataBind();
-
             ddlEspecialidad.DataSource = negocioEspecialidad.getTabla();
             ddlEspecialidad.DataTextField = "Nombre";
             ddlEspecialidad.DataValueField = "IdEspecialidad";
             ddlEspecialidad.DataBind();
+            ddlEspecialidad.Items.Insert(0, new ListItem("Seleccione una especialidad...", ""));
+
+            ddlFiltrarEspecialidad.DataSource = negocioEspecialidad.getTabla();
+            ddlFiltrarEspecialidad.DataTextField = "Nombre";/*texto visible columna nombre*/
+            ddlFiltrarEspecialidad.DataValueField = "IdEspecialidad";
+            ddlFiltrarEspecialidad.DataBind();
+            ddlFiltrarEspecialidad.Items.Insert(0, new ListItem("Todas las especialidades", ""));
+
         }
 
         private void CargarProvincias()
@@ -66,13 +62,13 @@ namespace TPINT_GRUPO_8_PR3
             ddlProvincia.DataTextField = "Nombre";
             ddlProvincia.DataValueField = "IdProvincia";
             ddlProvincia.DataBind();
-
             ddlProvincia.Items.Insert(0, new ListItem("Seleccione una provincia...", ""));
+
         }
 
         protected void ddlProvincia_SelectedIndexChanged(object sender, EventArgs e)
         {
-            ddlLocalidad.Items.Clear();
+            ddlLocalidad.Items.Clear();//si cambio la provincia, limpio las localidades
 
             if (!string.IsNullOrEmpty(ddlProvincia.SelectedValue))
             {
@@ -80,26 +76,26 @@ namespace TPINT_GRUPO_8_PR3
                 ddlLocalidad.DataTextField = "Nombre";
                 ddlLocalidad.DataValueField = "IdLocalidad";
                 ddlLocalidad.DataBind();
+                ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
             }
-
-            ddlLocalidad.Items.Insert(0, new ListItem("Seleccione una localidad...", ""));
         }
 
-        private void CargarMedicos(string filtro)
+        // Muestra en la grilla los médicos según la especialidad elegida y el texto del buscador.
+        private void MostrarMedicosFiltrados(string textoBuscado)
         {
             string idEspecialidad = ddlFiltrarEspecialidad.SelectedValue;
 
             if (idEspecialidad != "")
             {
-                gvMedicos.DataSource = negocio.filtrarPorEspecialidad(filtro, idEspecialidad);
+                gvMedicos.DataSource = negocio.filtrarPorEspecialidad(textoBuscado, idEspecialidad);
             }
-            else if (string.IsNullOrWhiteSpace(filtro))
+            else if (textoBuscado != "")
             {
-                gvMedicos.DataSource = negocio.getTabla();
+                gvMedicos.DataSource = negocio.buscarMedicos(textoBuscado);
             }
             else
             {
-                gvMedicos.DataSource = negocio.buscarMedicos(filtro);
+                gvMedicos.DataSource = negocio.getTabla();
             }
 
             gvMedicos.DataBind();
@@ -108,19 +104,19 @@ namespace TPINT_GRUPO_8_PR3
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
             gvMedicos.PageIndex = 0;
-            CargarMedicos(txtBuscar.Text.Trim());
+            MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
             gvMedicos.PageIndex = 0;
-            CargarMedicos(txtBuscar.Text.Trim());
+            MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
         protected void gvMedicos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvMedicos.PageIndex = e.NewPageIndex;
-            CargarMedicos(txtBuscar.Text.Trim());
+            MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
         protected void btnGuardar_Click(object sender, EventArgs e)
@@ -139,15 +135,15 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            if (!ValidarHorarios())
-            {
+            if (!ValidarHorarios()) { 
                 return;
             }
 
-
             Medico medicoNuevo = ConstruirMedicoDesdeFormulario();
 
-            NegocioMedico.ResultadoAlta resultado = negocio.agregarMedico(medicoNuevo);
+            NegocioMedico.ResultadoAlta resultado = negocio.agregarMedico(medicoNuevo);/*el medico que se intenta
+                                                                                       agregar a la base, devuelve
+                                                                                       1 de las opciones del enum*/
 
             if (resultado == NegocioMedico.ResultadoAlta.UsuarioRepetido)
             {
@@ -173,7 +169,7 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            CargarMedicos(txtBuscar.Text.Trim());
+            MostrarMedicosFiltrados(txtBuscar.Text.Trim());
 
             if (GuardarHorarios(txtLegajo.Text.Trim()))
             {
@@ -209,37 +205,40 @@ namespace TPINT_GRUPO_8_PR3
             return m;
         }
 
+        // Verifica que el horario de atención cargado sea válido antes de guardar.
         private bool ValidarHorarios()
         {
             lblMensaje.ForeColor = System.Drawing.Color.Red;
 
-            bool hayDia = false;
-
-            foreach (ListItem item in cblDias.Items)
-            {
-                if (item.Selected)
-                {
-                    hayDia = true;
-                    break;
-                }
-            }
-
-            if (!hayDia)
+            if (!HayDiaDeAtencionSeleccionado())
             {
                 lblMensaje.Text = "Seleccione al menos un dia de atención";
                 return false;
             }
 
-            TimeSpan desde = TimeSpan.Parse(ddlHoraInicio.SelectedValue);
-            TimeSpan hasta = TimeSpan.Parse(ddlHoraFin.SelectedValue);
+            TimeSpan horaInicio = TimeSpan.Parse(ddlHoraInicio.SelectedValue);
+            TimeSpan horaFin = TimeSpan.Parse(ddlHoraFin.SelectedValue);
 
-            if (!negocio.horarioValido(desde, hasta))
+            if (!negocio.horarioValido(horaInicio, horaFin))
             {
                 lblMensaje.Text = "La hora de fin debe ser mayor a la hora de inicio";
                 return false;
             }
 
             return true;
+        }
+
+        // Devuelve true si hay al menos un día tildado en la lista de días de atención.
+        private bool HayDiaDeAtencionSeleccionado()
+        {
+            foreach (ListItem dia in cblDias.Items)
+            {
+                if (dia.Selected)
+                {
+                    return true; // con un día tildado alcanza
+                }
+            }
+            return false;
         }
 
         private bool GuardarHorarios(string legajo)
@@ -251,14 +250,15 @@ namespace TPINT_GRUPO_8_PR3
 
             foreach (ListItem item in cblDias.Items)
             {
-                if (item.Selected)
-                {
+                if (item.Selected) { //tildado
                     dias.Add(item.Value);
                 }
             }
 
             int cantidad = negocio.agregarHorarioMedicoEnVariosDias(legajo, dias, desde, hasta);
-            return cantidad == dias.Count;
+
+            return cantidad == dias.Count;/*si la cantidad de dias agregadas es igual a la cantidad de dias
+                                          seleccionados las retorna*/
         }
 
         private void LimpiarControles()
@@ -278,7 +278,7 @@ namespace TPINT_GRUPO_8_PR3
 
             ddlSexo.SelectedIndex = 0;
             ddlProvincia.SelectedIndex = 0;
-            ddlEspecialidad.SelectedIndex = 0;
+            ddlEspecialidad.SelectedIndex = 0;      
             ddlHoraInicio.SelectedIndex = 0;
             ddlHoraFin.SelectedIndex = 0;
 
@@ -292,6 +292,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             lblMensajeUsuario.Text = string.Empty;
 
+            // Toma el legajo de la fila seleccionada; con él se buscan los datos completos del médico en la base.
             string legajo = ((Label)gvMedicos.SelectedRow.FindControl("lblItLegajo")).Text;
             DataTable tabla = negocio.getMedico(legajo);
             if (tabla.Rows.Count == 0)
@@ -318,7 +319,7 @@ namespace TPINT_GRUPO_8_PR3
 
             cblDias.ClearSelection();
             DataTable horarios = negocio.getHorarios(legajo);
-            foreach (DataRow h in horarios.Rows)
+            foreach (DataRow h in horarios.Rows)// tilda las casillas que el médico atiende
             {
                 ListItem dia = cblDias.Items.FindByValue(h["Dia"].ToString());
                 if (dia != null)
@@ -328,7 +329,7 @@ namespace TPINT_GRUPO_8_PR3
             }
             if (horarios.Rows.Count > 0)
             {
-                ddlHoraInicio.SelectedValue = ((TimeSpan)horarios.Rows[0]["HoraDesde"]).ToString(@"hh\:mm");
+                ddlHoraInicio.SelectedValue = ((TimeSpan)horarios.Rows[0]["HoraDesde"]).ToString(@"hh\:mm");//establece la hora en donde empieza y termina de trabajar
                 ddlHoraFin.SelectedValue = ((TimeSpan)horarios.Rows[0]["HoraHasta"]).ToString(@"hh\:mm");
             }
 
@@ -353,9 +354,23 @@ namespace TPINT_GRUPO_8_PR3
 
             Medico m = ConstruirMedicoDesdeFormulario();
 
-            if (!negocio.modificarMedico(m))
+            NegocioMedico.ResultadoModificacion resultado = negocio.modificarMedico(m);
+
+            if (resultado == NegocioMedico.ResultadoModificacion.MedicoNoEncontrado)
             {
-                lblMensaje.Text = "No se pudo modificar: ya existe otro médico con ese DNI";
+                lblMensaje.Text = "El médico ya no existe.";
+                return;
+            }
+
+            if (resultado == NegocioMedico.ResultadoModificacion.DniRepetido)
+            {
+                lblMensaje.Text = "Ya existe otro médico con ese DNI.";
+                return;
+            }
+
+            if (resultado == NegocioMedico.ResultadoModificacion.ErrorAlGuardar)
+            {
+                lblMensaje.Text = "No se pudo modificar el médico en la base de datos.";
                 return;
             }
 
@@ -383,8 +398,8 @@ namespace TPINT_GRUPO_8_PR3
 
             LimpiarControles();
             ModoModificar(false);
-            gvMedicos.SelectedIndex = -1;
-            CargarMedicos(txtBuscar.Text.Trim());
+            gvMedicos.SelectedIndex = -1;//Deselecciona la fila (no existe fila -1)
+            MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
         // Al modificar no se cambian legajo, usuario ni contraseña, por eso no se validan.
@@ -398,6 +413,7 @@ namespace TPINT_GRUPO_8_PR3
             rfvContraseña0.Enabled = !modificando;
             btnGuardar.Visible = !modificando;
             btnModificar.Visible = modificando;
+            pnlUsuarioNuevo.Visible = !modificando; // el usuario de un médico existente se cambia en "Modificar usuario y contraseña"
         }
 
         protected void gvMedicos_RowDeleting(object sender, GridViewDeleteEventArgs e)
@@ -429,12 +445,13 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             gvMedicos.SelectedIndex = -1;
-            CargarMedicos(txtBuscar.Text.Trim());
+            MostrarMedicosFiltrados(txtBuscar.Text.Trim());
 
             if (gvMedicos.Rows.Count == 0 && gvMedicos.PageIndex > 0)
             {
-                gvMedicos.PageIndex--;
-                CargarMedicos(txtBuscar.Text.Trim());
+                gvMedicos.PageIndex--;/*solo baja una pagina porque es lo maximo que puede pasar con la
+                                        eliminacion de 1 medico*/
+                MostrarMedicosFiltrados(txtBuscar.Text.Trim());
             }
         }
 
@@ -483,6 +500,6 @@ namespace TPINT_GRUPO_8_PR3
             txtRepetirClaveMod.Text = string.Empty;
             lblMedicoUsuario.Text = "Seleccione un médico en la grilla para modificar su usuario";
             ViewState["LegajoUsuario"] = null;
-        }
+        }//Daina es capaz de leer esto :3
     }
 }

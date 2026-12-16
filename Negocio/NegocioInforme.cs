@@ -53,9 +53,14 @@ namespace Negocio
             foreach (DataRow fila in tabla.Rows)
             {
                 int cantidad = Convert.ToInt32(fila["Cantidad"]);
-                decimal porcentaje = cantidad * 100m / totalTurnos;
-                fila["Porcentaje"] = Math.Round(porcentaje, 2);
+                fila["Porcentaje"] = CalcularPorcentaje(cantidad, totalTurnos);
             }
+        }
+
+        // Devuelve qué porcentaje representa "cantidad" sobre "total", redondeado a 2 decimales.
+        private decimal CalcularPorcentaje(int cantidad, int total)
+        {
+            return Math.Round(cantidad * 100m / total, 2);
         }//Daina es capaz de leer esto :3
     }
 }

@@ -253,7 +253,7 @@
                     <asp:Label ID="lblEspecialidad" runat="server" Text="Especialidad"></asp:Label>
                 </td>
                 <td class="auto-style22">
-                    <asp:DropDownList ID="ddlEspecialidad" runat="server" AppendDataBoundItems="True">
+                    <asp:DropDownList ID="ddlEspecialidad" runat="server">
                         <asp:ListItem Text="Seleccione una especialidad..." Value="" />
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvEspecialidad" runat="server" ControlToValidate="ddlEspecialidad" InitialValue=""
@@ -338,10 +338,12 @@
                 <td>&nbsp;</td>
             </tr>
         </table>
+        <%-- Solo se muestra al dar de alta un médico; al modificar se oculta (ver ModoModificar). --%>
+        <asp:Panel ID="pnlUsuarioNuevo" runat="server">
         <table class="auto-style15">
             <tr>
                 <td class="auto-style23">
-                    <asp:Label ID="titulo3" runat="server" Font-Bold="True" Font-Size="X-Large" Text="Registrate"></asp:Label>
+                    <asp:Label ID="titulo3" runat="server" Font-Bold="True" Font-Size="X-Large" Text="Registrar usuario del nuevo médico"></asp:Label>
                 </td>
                 <td class="auto-style23"></td>
                 <td class="auto-style23"></td>
@@ -384,6 +386,9 @@
                 </td>
                 <td class="auto-style10"></td>
             </tr>
+        </table>
+        </asp:Panel>
+        <table class="auto-style15">
             <tr>
                 <td class="auto-style26">&nbsp;</td>
                 <td class="auto-style24">
@@ -495,7 +500,7 @@
             <tr>
                 <td class="auto-style28">&nbsp;</td>
                 <td class="auto-style29">
-                    <asp:DropDownList ID="ddlFiltrarEspecialidad" runat="server" AppendDataBoundItems="True">
+                    <asp:DropDownList ID="ddlFiltrarEspecialidad" runat="server">
                         <asp:ListItem Text="Todas las especialidades" Value="" />
                     </asp:DropDownList>
                 </td>

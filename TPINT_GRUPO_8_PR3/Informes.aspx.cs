@@ -9,6 +9,8 @@ namespace TPINT_GRUPO_8_PR3
 {
     public partial class Informes : System.Web.UI.Page
     {
+        private NegocioInforme negocioInforme = new NegocioInforme();
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario u = (Usuario)Session["usuario"];// Usuario logueado (proviene de Login).
@@ -23,13 +25,13 @@ namespace TPINT_GRUPO_8_PR3
             lblUsuario.Text = "Administrador: " + u.Nombre + " " + u.Apellido;
 
             if (!IsPostBack) {
+                // Inicializa la grilla vacía para que no muestre datos hasta que el usuario genere el informe.
                 gvPresentes.DataSource = new DataTable();
                 gvPresentes.DataBind();
 
-                gvAusentes.DataSource = new DataTable();
+                gvAusentes.DataSource = new DataTable();/*vacia*/
                 gvAusentes.DataBind();
 
-                // Inicializa la grilla vacía para que no muestre datos hasta que el usuario genere el informe.
                 gvTurnosPorEspecialidad.DataSource = new DataTable();
                 gvTurnosPorEspecialidad.DataBind();
             }
@@ -44,15 +46,8 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            DateTime fechaDesde;
-            DateTime fechaHasta;
-
-            if (!DateTime.TryParse(txtFechaDesde.Text, out fechaDesde) ||
-                !DateTime.TryParse(txtFechaHasta.Text, out fechaHasta))
-            {
-                lblMensaje.Text = "Ingrese fechas válidas.";
-                return;
-            }
+            DateTime fechaDesde = Convert.ToDateTime(txtFechaDesde.Text);
+            DateTime fechaHasta = Convert.ToDateTime(txtFechaHasta.Text);
 
             if (fechaDesde > fechaHasta)
             {
@@ -65,13 +60,12 @@ namespace TPINT_GRUPO_8_PR3
             // Se guardan las fechas para volver a consultar al paginar y se reinicia la paginación.
             ViewState["FechaDesde"] = fechaDesde;
             ViewState["FechaHasta"] = fechaHasta;
-            gvPresentes.PageIndex = 0;
+            gvPresentes.PageIndex = 0; /*vuelve a la primera pagina si se generan nuevos informes*/
             gvAusentes.PageIndex = 0;
             gvTurnosPorEspecialidad.PageIndex = 0;
 
             MostrarPorcentajes(fechaDesde, fechaHasta);
             MostrarPacientes(fechaDesde, fechaHasta);
-            // Llama al método que obtiene y muestra en la grilla los turnos agrupados por especialidad dentro del rango de fechas seleccionado.
             MostrarTurnosPorEspecialidad(fechaDesde, fechaHasta);
         }
 
@@ -84,8 +78,7 @@ namespace TPINT_GRUPO_8_PR3
         protected void gvPresentes_PageIndexChanging(object sender, System.Web.UI.WebControls.GridViewPageEventArgs e)
         {
             if (ViewState["FechaDesde"] == null) return;
-            gvPresentes.PageIndex = e.NewPageIndex;
-            NegocioInforme negocioInforme = new NegocioInforme();
+            gvPresentes.PageIndex = e.NewPageIndex;/*cambia la pagina al indice que tocaste*/
             gvPresentes.DataSource = negocioInforme.getPacientesPorEstado((DateTime)ViewState["FechaDesde"], (DateTime)ViewState["FechaHasta"], "Presente");
             gvPresentes.DataBind();
         }
@@ -93,8 +86,7 @@ namespace TPINT_GRUPO_8_PR3
         protected void gvAusentes_PageIndexChanging(object sender, System.Web.UI.WebControls.GridViewPageEventArgs e)
         {
             if (ViewState["FechaDesde"] == null) return;
-            gvAusentes.PageIndex = e.NewPageIndex;
-            NegocioInforme negocioInforme = new NegocioInforme();
+            gvAusentes.PageIndex = e.NewPageIndex; /*cambia la pagina al indice que tocaste*/
             gvAusentes.DataSource = negocioInforme.getPacientesPorEstado((DateTime)ViewState["FechaDesde"], (DateTime)ViewState["FechaHasta"], "Ausente");
             gvAusentes.DataBind();
         }
@@ -102,31 +94,35 @@ namespace TPINT_GRUPO_8_PR3
         protected void gvTurnosPorEspecialidad_PageIndexChanging(object sender, System.Web.UI.WebControls.GridViewPageEventArgs e)
         {
             if (ViewState["FechaDesde"] == null) return;
-            gvTurnosPorEspecialidad.PageIndex = e.NewPageIndex;
-            NegocioInforme negocioInforme = new NegocioInforme();
+            gvTurnosPorEspecialidad.PageIndex = e.NewPageIndex;/*cambia la pagina al indice que tocaste*/
             gvTurnosPorEspecialidad.DataSource = negocioInforme.getTurnosPorEspecialidad((DateTime)ViewState["FechaDesde"], (DateTime)ViewState["FechaHasta"]);
             gvTurnosPorEspecialidad.DataBind();
         }
 
         private void MostrarPorcentajes(DateTime desde, DateTime hasta)
         {
-            NegocioInforme negocioInforme = new NegocioInforme();
+            // Una fila por estado, con la cantidad y el porcentaje ya calculados en SQL.
             DataTable asistencia = negocioInforme.getAsistencia(desde, hasta);
 
             int presentes = 0;
             int ausentes = 0;
+            decimal porcentajePresentes = 0;
+            decimal porcentajeAusentes = 0;
 
             foreach (DataRow fila in asistencia.Rows)
             {
                 int cantidad = Convert.ToInt32(fila["Cantidad"]);
+                decimal porcentaje = Convert.ToDecimal(fila["Porcentaje"]);
 
                 if (fila["Estado"].ToString() == "Presente")
                 {
                     presentes = cantidad;
+                    porcentajePresentes = porcentaje;
                 }
                 else if (fila["Estado"].ToString() == "Ausente")
                 {
                     ausentes = cantidad;
+                    porcentajeAusentes = porcentaje;
                 }
             }
 
@@ -141,17 +137,12 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            decimal porcentajePresentes = presentes * 100m / total;
-            decimal porcentajeAusentes = ausentes * 100m / total;
-
             lblPorcentajePresentes.Text = porcentajePresentes.ToString("0.00") + " % (" + presentes + ")";
             lblPorcentajeAusentes.Text = porcentajeAusentes.ToString("0.00") + " % (" + ausentes + ")";
         }
 
         private void MostrarPacientes(DateTime desde, DateTime hasta)
         {
-            NegocioInforme negocioInforme = new NegocioInforme();
-
             gvPresentes.DataSource = negocioInforme.getPacientesPorEstado(desde, hasta, "Presente");
             gvPresentes.DataBind();
 
@@ -166,8 +157,6 @@ namespace TPINT_GRUPO_8_PR3
         */
         private void MostrarTurnosPorEspecialidad(DateTime desde, DateTime hasta)
         {
-            NegocioInforme negocioInforme = new NegocioInforme();
-
             DataTable turnosPorEspecialidad = negocioInforme.getTurnosPorEspecialidad(desde, hasta);
 
             gvTurnosPorEspecialidad.DataSource = turnosPorEspecialidad;
@@ -190,12 +179,14 @@ namespace TPINT_GRUPO_8_PR3
 
                 if (cantidad > cantidadMaxima)
                 {
+                    // Nuevo máximo: las anteriores dejan de ser ganadoras.
                     cantidadMaxima = cantidad;
                     especialidades.Clear();
                     especialidades.Add(especialidad);
                 }
                 else if (cantidad == cantidadMaxima)
                 {
+                    // Empate con el máximo: se suma a la lista la especialidad
                     especialidades.Add(especialidad);
                 }
             }
@@ -205,5 +196,5 @@ namespace TPINT_GRUPO_8_PR3
                 string.Join(", ", especialidades.ToArray()) +
                 " (" + cantidadMaxima + " turnos)";
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

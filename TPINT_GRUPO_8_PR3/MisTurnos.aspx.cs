@@ -11,6 +11,8 @@ namespace TPINT_GRUPO_8_PR3
 {
     public partial class MisTurnos : System.Web.UI.Page
     {
+        private NegocioTurno negocioTurno = new NegocioTurno();
+
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario u = (Usuario)Session["usuario"];
@@ -31,8 +33,6 @@ namespace TPINT_GRUPO_8_PR3
 
             if (!IsPostBack)
             {
-                NegocioTurno negocioTurno = new NegocioTurno();
-
                 gvMisTurnos.DataSource = negocioTurno.getTurnosMedico(u.Legajo);
                 gvMisTurnos.DataBind();
             }
@@ -64,7 +64,6 @@ namespace TPINT_GRUPO_8_PR3
         private void CargarTurnos()
         {
             Usuario u = (Usuario)Session["usuario"];
-            NegocioTurno negocioTurno = new NegocioTurno();
 
             gvMisTurnos.DataSource = negocioTurno.filtrarTurnosDelMedico(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlAsistencia.SelectedValue, txtBuscar.Text.Trim());
             gvMisTurnos.DataBind();
@@ -117,7 +116,6 @@ namespace TPINT_GRUPO_8_PR3
             turno.setAsistencia(estado);
             turno.setObservacion(observacion);
 
-            NegocioTurno negocioTurno = new NegocioTurno();
 
             if (negocioTurno.cargarAsistencia(turno))
             {
@@ -134,12 +132,10 @@ namespace TPINT_GRUPO_8_PR3
 
         private DateTime? LeerFecha(TextBox txt)
         {
-            DateTime fecha;
-            if (DateTime.TryParse(txt.Text, out fecha))
-            {
-                return fecha;
-            }
-            return null;
+            if (txt.Text == "")
+                return null;
+
+            return Convert.ToDateTime(txt.Text);
         }
 
         protected void gvMisTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)

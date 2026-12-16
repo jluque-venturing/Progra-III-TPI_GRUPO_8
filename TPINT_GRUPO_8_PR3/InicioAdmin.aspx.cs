@@ -14,13 +14,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             Usuario u = (Usuario)Session["usuario"];
 
-            if (u == null)
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
-
-            if (u.Tipo != 'A')
+            if (u == null || u.Tipo != 'A')
             {
                 Response.Redirect("Login.aspx");
                 return;
@@ -34,5 +28,5 @@ namespace TPINT_GRUPO_8_PR3
             Session["usuario"] = null;
             Response.Redirect("Login.aspx");
         }
-    }
+    }//Daina es capaz de leer esto :3
 }
