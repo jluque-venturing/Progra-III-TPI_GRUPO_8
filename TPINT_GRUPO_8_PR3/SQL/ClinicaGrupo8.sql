@@ -164,6 +164,7 @@ CREATE TABLE Turnos
 		REFERENCES Pacientes (IdPaciente),
 
 	CONSTRAINT UQ_Turnos_Medico_Fecha_Hora UNIQUE (Legajo, Fecha, Hora),
+	CONSTRAINT UQ_Turnos_Paciente_Fecha_Hora UNIQUE (IdPaciente, Fecha, Hora),
 
 	CONSTRAINT CK_Turnos_Estado CHECK (Estado IN ('Pendiente', 'Presente', 'Ausente'))
 );
@@ -230,6 +231,34 @@ CREATE PROCEDURE spBajaPaciente
 AS
 BEGIN
 	UPDATE Pacientes SET Activo = 0 WHERE Dni = @Dni;
+END
+GO
+
+CREATE PROCEDURE spReactivarPaciente
+	@Dni CHAR(15),
+	@Nombre VARCHAR(50),
+	@Apellido VARCHAR(50),
+	@Sexo CHAR(1),
+	@Nacionalidad VARCHAR(50),
+	@FechaNacimiento DATE,
+	@Direccion VARCHAR(100),
+	@Email VARCHAR(100),
+	@Telefono VARCHAR(20),
+	@IdLocalidad CHAR(8)
+AS
+BEGIN
+	UPDATE Pacientes
+	SET Nombre = @Nombre,
+		Apellido = @Apellido,
+		Sexo = @Sexo,
+		Nacionalidad = @Nacionalidad,
+		FechaNacimiento = @FechaNacimiento,
+		Direccion = @Direccion,
+		Email = @Email,
+		Telefono = @Telefono,
+		IdLocalidad = @IdLocalidad,
+		Activo = 1
+	WHERE Dni = @Dni;
 END
 GO
 
@@ -306,6 +335,42 @@ CREATE PROCEDURE spBajaMedico
 AS
 BEGIN
 	UPDATE Medicos SET Activo = 0 WHERE Legajo = @Legajo;
+END
+GO
+
+CREATE PROCEDURE spReactivarMedico
+	@Legajo CHAR(8),
+	@Dni CHAR(15),
+	@Nombre VARCHAR(50),
+	@Apellido VARCHAR(50),
+	@Sexo CHAR(1),
+	@Nacionalidad VARCHAR(50),
+	@FechaNacimiento DATE,
+	@Direccion VARCHAR(100),
+	@Email VARCHAR(100),
+	@Telefono VARCHAR(20),
+	@IdLocalidad CHAR(8),
+	@IdEspecialidad CHAR(8),
+	@Usuario VARCHAR(30) = NULL,
+	@Clave VARCHAR(30) = NULL
+AS
+BEGIN
+	UPDATE Medicos
+	SET Dni = @Dni,
+		Nombre = @Nombre,
+		Apellido = @Apellido,
+		Sexo = @Sexo,
+		Nacionalidad = @Nacionalidad,
+		FechaNacimiento = @FechaNacimiento,
+		Direccion = @Direccion,
+		Email = @Email,
+		Telefono = @Telefono,
+		IdLocalidad = @IdLocalidad,
+		IdEspecialidad = @IdEspecialidad,
+		Usuario = COALESCE(@Usuario, Usuario),
+		Clave = COALESCE(@Clave, Clave),
+		Activo = 1
+	WHERE Legajo = @Legajo;
 END
 GO
 
@@ -564,6 +629,115 @@ VALUES
     ('TUR00023', 'MED00006', 'PAC00008', '2026-12-03', '09:00', 'Pendiente', NULL),
     ('TUR00024', 'MED00009', 'PAC00009', '2026-11-27', '15:00', 'Pendiente', NULL),
     ('TUR00025', 'MED00001', 'PAC00010', '2026-12-02', '10:00', 'Pendiente', NULL);
+GO
+
+INSERT INTO Turnos (IdTurno, Legajo, IdPaciente, Fecha, Hora, Estado, Observacion)
+VALUES
+    ('TUR00026', 'MED00001', 'PAC00002', '2026-08-19', '12:00', 'Ausente', NULL),
+    ('TUR00027', 'MED00001', 'PAC00015', '2026-08-31', '12:00', 'Presente', N'Ajuste de dosis de betabloqueante'),
+    ('TUR00028', 'MED00001', 'PAC00010', '2026-09-23', '12:00', 'Presente', N'Control cardiológico, presión arterial normal'),
+    ('TUR00029', 'MED00001', 'PAC00015', '2026-11-23', '10:00', 'Presente', N'Ergometría con resultado normal'),
+    ('TUR00030', 'MED00001', 'PAC00002', '2026-12-21', '09:00', 'Pendiente', NULL),
+    ('TUR00031', 'MED00001', 'PAC00001', '2027-01-11', '10:00', 'Pendiente', NULL),
+    ('TUR00032', 'MED00001', 'PAC00004', '2027-02-01', '11:00', 'Pendiente', NULL),
+    ('TUR00033', 'MED00002', 'PAC00010', '2026-08-13', '15:00', 'Presente', N'Palpitaciones ocasionales, se solicita Holter'),
+    ('TUR00034', 'MED00002', 'PAC00010', '2026-08-25', '15:00', 'Ausente', NULL),
+    ('TUR00035', 'MED00002', 'PAC00004', '2026-10-15', '14:00', 'Presente', N'Control cardiológico, presión arterial normal'),
+    ('TUR00036', 'MED00002', 'PAC00002', '2026-10-27', '14:00', 'Presente', N'Ecocardiograma sin alteraciones'),
+    ('TUR00037', 'MED00002', 'PAC00005', '2026-12-24', '15:00', 'Pendiente', NULL),
+    ('TUR00038', 'MED00002', 'PAC00014', '2027-01-12', '17:00', 'Pendiente', NULL),
+    ('TUR00039', 'MED00002', 'PAC00011', '2027-02-09', '17:00', 'Pendiente', NULL),
+    ('TUR00040', 'MED00003', 'PAC00007', '2026-10-12', '09:00', 'Ausente', NULL),
+    ('TUR00041', 'MED00003', 'PAC00008', '2026-10-19', '10:00', 'Presente', N'Faringitis leve, reposo e hidratación'),
+    ('TUR00042', 'MED00003', 'PAC00008', '2026-11-18', '08:00', 'Presente', N'Control de niño sano, peso y talla adecuados'),
+    ('TUR00043', 'MED00003', 'PAC00007', '2026-11-30', '09:00', 'Presente', N'Otitis media, se indica antibiótico'),
+    ('TUR00044', 'MED00003', 'PAC00006', '2027-01-11', '09:00', 'Pendiente', NULL),
+    ('TUR00045', 'MED00003', 'PAC00007', '2027-01-20', '10:00', 'Pendiente', NULL),
+    ('TUR00046', 'MED00003', 'PAC00007', '2027-02-15', '09:00', 'Pendiente', NULL),
+    ('TUR00047', 'MED00004', 'PAC00007', '2026-08-28', '10:00', 'Presente', N'Control de desarrollo madurativo normal'),
+    ('TUR00048', 'MED00004', 'PAC00006', '2026-09-11', '09:00', 'Presente', N'Calendario de vacunación completo'),
+    ('TUR00049', 'MED00004', 'PAC00007', '2026-10-30', '12:00', 'Ausente', NULL),
+    ('TUR00050', 'MED00004', 'PAC00008', '2026-12-11', '10:00', 'Presente', N'Otitis media, se indica antibiótico'),
+    ('TUR00051', 'MED00004', 'PAC00006', '2026-12-18', '12:00', 'Pendiente', NULL),
+    ('TUR00052', 'MED00004', 'PAC00007', '2027-01-08', '10:00', 'Pendiente', NULL),
+    ('TUR00053', 'MED00004', 'PAC00007', '2027-02-26', '13:00', 'Pendiente', NULL),
+    ('TUR00054', 'MED00005', 'PAC00002', '2026-08-10', '18:00', 'Presente', N'Resultados de laboratorio dentro de valores normales'),
+    ('TUR00055', 'MED00005', 'PAC00010', '2026-08-19', '15:00', 'Presente', N'Cuadro gripal, reposo 72 horas'),
+    ('TUR00056', 'MED00005', 'PAC00009', '2026-08-24', '14:00', 'Ausente', NULL),
+    ('TUR00057', 'MED00005', 'PAC00005', '2026-11-25', '14:00', 'Presente', N'Chequeo general, se solicitan análisis de rutina'),
+    ('TUR00058', 'MED00005', 'PAC00015', '2027-01-04', '16:00', 'Pendiente', NULL),
+    ('TUR00059', 'MED00005', 'PAC00003', '2027-01-27', '18:00', 'Pendiente', NULL),
+    ('TUR00060', 'MED00005', 'PAC00013', '2027-02-15', '16:00', 'Pendiente', NULL),
+    ('TUR00061', 'MED00006', 'PAC00010', '2026-09-10', '09:00', 'Ausente', NULL),
+    ('TUR00062', 'MED00006', 'PAC00002', '2026-10-15', '09:00', 'Presente', N'Control de diabetes tipo 2, glucemia estable'),
+    ('TUR00063', 'MED00006', 'PAC00005', '2026-11-05', '11:00', 'Presente', N'Resultados de laboratorio dentro de valores normales'),
+    ('TUR00064', 'MED00006', 'PAC00003', '2026-12-10', '11:00', 'Presente', N'Chequeo general, se solicitan análisis de rutina'),
+    ('TUR00065', 'MED00006', 'PAC00010', '2026-12-24', '08:00', 'Pendiente', NULL),
+    ('TUR00066', 'MED00006', 'PAC00012', '2026-12-29', '11:00', 'Pendiente', NULL),
+    ('TUR00067', 'MED00006', 'PAC00014', '2027-02-04', '09:00', 'Pendiente', NULL),
+    ('TUR00068', 'MED00007', 'PAC00003', '2026-08-11', '10:00', 'Presente', N'Acné moderado, tratamiento tópico'),
+    ('TUR00069', 'MED00007', 'PAC00014', '2026-09-22', '11:00', 'Presente', N'Control de lunares, sin cambios sospechosos'),
+    ('TUR00070', 'MED00007', 'PAC00014', '2026-10-20', '10:00', 'Presente', N'Dermatitis de contacto, crema con corticoide'),
+    ('TUR00071', 'MED00007', 'PAC00012', '2026-11-10', '10:00', 'Ausente', NULL),
+    ('TUR00072', 'MED00007', 'PAC00015', '2026-12-22', '12:00', 'Pendiente', NULL),
+    ('TUR00073', 'MED00007', 'PAC00014', '2027-01-12', '10:00', 'Pendiente', NULL),
+    ('TUR00074', 'MED00007', 'PAC00004', '2027-02-09', '11:00', 'Pendiente', NULL),
+    ('TUR00075', 'MED00008', 'PAC00013', '2026-08-20', '12:00', 'Presente', N'Control ginecológico anual, PAP tomado'),
+    ('TUR00076', 'MED00008', 'PAC00015', '2026-10-08', '11:00', 'Ausente', NULL),
+    ('TUR00077', 'MED00008', 'PAC00011', '2026-10-15', '11:00', 'Presente', N'Indicación de mamografía de control'),
+    ('TUR00078', 'MED00008', 'PAC00013', '2026-10-29', '11:00', 'Presente', N'Control de anticoncepción sin novedades'),
+    ('TUR00079', 'MED00008', 'PAC00015', '2026-12-24', '11:00', 'Pendiente', NULL),
+    ('TUR00080', 'MED00008', 'PAC00013', '2027-01-07', '11:00', 'Pendiente', NULL),
+    ('TUR00081', 'MED00008', 'PAC00003', '2027-01-14', '09:00', 'Pendiente', NULL),
+    ('TUR00082', 'MED00009', 'PAC00009', '2026-10-23', '17:00', 'Ausente', NULL),
+    ('TUR00083', 'MED00009', 'PAC00004', '2026-10-30', '17:00', 'Presente', N'Esguince de tobillo grado 1, inmovilización'),
+    ('TUR00084', 'MED00009', 'PAC00011', '2026-11-27', '14:00', 'Presente', N'Control post fractura de muñeca, buena consolidación'),
+    ('TUR00085', 'MED00009', 'PAC00003', '2026-12-11', '15:00', 'Presente', N'Lumbalgia mecánica, se indica kinesiología'),
+    ('TUR00086', 'MED00009', 'PAC00014', '2027-01-22', '17:00', 'Pendiente', NULL),
+    ('TUR00087', 'MED00009', 'PAC00015', '2027-02-19', '16:00', 'Pendiente', NULL),
+    ('TUR00088', 'MED00009', 'PAC00010', '2027-02-26', '14:00', 'Pendiente', NULL),
+    ('TUR00089', 'MED00010', 'PAC00010', '2026-09-21', '16:00', 'Presente', N'Migraña crónica, se ajusta tratamiento preventivo'),
+    ('TUR00090', 'MED00010', 'PAC00013', '2026-10-19', '16:00', 'Ausente', NULL),
+    ('TUR00091', 'MED00010', 'PAC00003', '2026-11-30', '18:00', 'Presente', N'Control de neuropatía periférica'),
+    ('TUR00092', 'MED00010', 'PAC00015', '2026-12-14', '15:00', 'Presente', N'Resonancia de cerebro sin hallazgos'),
+    ('TUR00093', 'MED00010', 'PAC00012', '2027-01-11', '15:00', 'Pendiente', NULL),
+    ('TUR00094', 'MED00010', 'PAC00010', '2027-02-08', '16:00', 'Pendiente', NULL),
+    ('TUR00095', 'MED00010', 'PAC00001', '2027-02-15', '18:00', 'Pendiente', NULL),
+    ('TUR00096', 'MED00011', 'PAC00001', '2026-08-19', '10:00', 'Presente', N'Presión ocular dentro de valores normales'),
+    ('TUR00097', 'MED00011', 'PAC00005', '2026-10-07', '08:00', 'Ausente', NULL),
+    ('TUR00098', 'MED00011', 'PAC00003', '2026-11-11', '10:00', 'Presente', N'Conjuntivitis alérgica, gotas antihistamínicas'),
+    ('TUR00099', 'MED00011', 'PAC00014', '2026-12-09', '09:00', 'Presente', N'Control de agudeza visual, se actualiza receta'),
+    ('TUR00100', 'MED00011', 'PAC00010', '2026-12-30', '08:00', 'Pendiente', NULL),
+    ('TUR00101', 'MED00011', 'PAC00009', '2027-01-06', '10:00', 'Pendiente', NULL),
+    ('TUR00102', 'MED00011', 'PAC00014', '2027-01-27', '10:00', 'Pendiente', NULL),
+    ('TUR00103', 'MED00012', 'PAC00003', '2026-09-12', '09:00', 'Ausente', NULL),
+    ('TUR00104', 'MED00012', 'PAC00003', '2026-10-03', '10:00', 'Presente', N'Extracción de pieza dentaria sin complicaciones'),
+    ('TUR00105', 'MED00012', 'PAC00005', '2026-11-07', '11:00', 'Presente', N'Limpieza dental y fluoración'),
+    ('TUR00106', 'MED00012', 'PAC00014', '2026-12-05', '11:00', 'Presente', N'Caries en molar, se realiza arreglo'),
+    ('TUR00107', 'MED00012', 'PAC00003', '2027-01-02', '10:00', 'Pendiente', NULL),
+    ('TUR00108', 'MED00012', 'PAC00001', '2027-01-30', '09:00', 'Pendiente', NULL),
+    ('TUR00109', 'MED00012', 'PAC00005', '2027-02-20', '10:00', 'Pendiente', NULL),
+    ('TUR00110', 'MED00013', 'PAC00005', '2026-09-01', '17:00', 'Presente', N'Episodio de estrés laboral, se indica terapia'),
+    ('TUR00111', 'MED00013', 'PAC00001', '2026-09-22', '19:00', 'Presente', N'Seguimiento de ansiedad, evolución favorable'),
+    ('TUR00112', 'MED00013', 'PAC00010', '2026-10-13', '19:00', 'Presente', N'Trastorno del sueño, se ajusta medicación'),
+    ('TUR00113', 'MED00013', 'PAC00015', '2026-12-15', '18:00', 'Ausente', NULL),
+    ('TUR00114', 'MED00013', 'PAC00010', '2027-01-05', '19:00', 'Pendiente', NULL),
+    ('TUR00115', 'MED00013', 'PAC00014', '2027-01-12', '18:00', 'Pendiente', NULL),
+    ('TUR00116', 'MED00013', 'PAC00013', '2027-02-02', '19:00', 'Pendiente', NULL),
+    ('TUR00117', 'MED00014', 'PAC00004', '2026-10-08', '17:00', 'Presente', N'Control prostático, PSA normal'),
+    ('TUR00118', 'MED00014', 'PAC00012', '2026-11-19', '17:00', 'Presente', N'Ecografía renal sin litiasis'),
+    ('TUR00119', 'MED00014', 'PAC00010', '2026-11-26', '14:00', 'Presente', N'Control anual sin novedades'),
+    ('TUR00120', 'MED00014', 'PAC00002', '2026-12-03', '17:00', 'Ausente', NULL),
+    ('TUR00121', 'MED00014', 'PAC00010', '2027-01-07', '14:00', 'Pendiente', NULL),
+    ('TUR00122', 'MED00014', 'PAC00010', '2027-02-11', '16:00', 'Pendiente', NULL),
+    ('TUR00123', 'MED00014', 'PAC00002', '2027-02-18', '17:00', 'Pendiente', NULL),
+    ('TUR00124', 'MED00015', 'PAC00013', '2026-08-28', '10:00', 'Presente', N'Se solicita perfil hormonal completo'),
+    ('TUR00125', 'MED00015', 'PAC00013', '2026-09-04', '08:00', 'Presente', N'Control de tiroides, TSH normal'),
+    ('TUR00126', 'MED00015', 'PAC00002', '2026-11-06', '08:00', 'Ausente', NULL),
+    ('TUR00127', 'MED00015', 'PAC00012', '2026-12-11', '09:00', 'Presente', N'Diabetes en control, hemoglobina glicosilada estable'),
+    ('TUR00128', 'MED00015', 'PAC00002', '2026-12-18', '09:00', 'Pendiente', NULL),
+    ('TUR00129', 'MED00015', 'PAC00010', '2027-01-22', '10:00', 'Pendiente', NULL),
+    ('TUR00130', 'MED00015', 'PAC00013', '2027-02-12', '10:00', 'Pendiente', NULL);
 GO
 
 

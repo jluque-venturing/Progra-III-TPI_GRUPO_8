@@ -14,23 +14,37 @@ namespace Negocio
             return daoTurno.getTurnosMedico(legajo);
         }
 
-        public DataTable filtrarTurnosDelMedico(string legajo, DateTime? desde, DateTime? hasta, string estado, string texto)
+        // desde/hasta come from TextMode="Date" textboxes: "yyyy-MM-dd" or "" (no date filter)
+        public DataTable filtrarTurnosDelMedico(string legajo, string desde, string hasta, string estado, string texto)
         {
-            string textoDesde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "";
-            string textoHasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "";
-            return daoTurno.filtrarTurnosDelMedico(legajo, textoDesde, textoHasta, estado, texto);
+            return daoTurno.filtrarTurnosDelMedico(legajo, desde, hasta, estado, texto);
         }
 
-        public bool agregarTurnoSiEstaLibre(Turno t)
+        public enum ResultadoAsignacion
         {
-            int filasAgregadas = 0;
+            Asignado,
+            MedicoOcupado,
+            PacienteOcupado,
+            ErrorAlGuardar
+        }
 
-            if (!daoTurno.existeTurno(t))/*si no existe turno en esta fecha y este horario*/
+        public ResultadoAsignacion agregarTurnoSiEstaLibre(Turno t)
+        {
+            if (daoTurno.existeTurno(t))/*si ya existe turno del médico en esta fecha y este horario*/
             {
-                filasAgregadas = daoTurno.agregarTurno(t);
+                return ResultadoAsignacion.MedicoOcupado;
             }
 
-            return filasAgregadas == 1;
+            if (daoTurno.existeTurnoPaciente(t.getIdPaciente(), t.getFecha(), t.getHora()))
+            {
+                return ResultadoAsignacion.PacienteOcupado;
+            }
+
+            if (daoTurno.agregarTurno(t) == 1)
+            {
+                return ResultadoAsignacion.Asignado;
+            }
+            return ResultadoAsignacion.ErrorAlGuardar;
         }
 
         public bool cargarAsistencia(Turno t)
@@ -44,11 +58,10 @@ namespace Negocio
             return daoTurno.buscarTurnos(texto);
         }
 
-        public DataTable filtrarTurnosDeTodosLosMedicos(string texto, DateTime? desde, DateTime? hasta, string idEspecialidad)
+        // desde/hasta come from TextMode="Date" textboxes: "yyyy-MM-dd" or "" (no date filter)
+        public DataTable filtrarTurnosDeTodosLosMedicos(string texto, string desde, string hasta, string idEspecialidad)
         {
-            string textoDesde = desde.HasValue ? desde.Value.ToString("yyyy-MM-dd") : "";
-            string textoHasta = hasta.HasValue ? hasta.Value.ToString("yyyy-MM-dd") : "";
-            return daoTurno.filtrarTurnosDeTodosLosMedicos(texto, textoDesde, textoHasta, idEspecialidad);
+            return daoTurno.filtrarTurnosDeTodosLosMedicos(texto, desde, hasta, idEspecialidad);
         }
     }//Daina es capaz de leer esto :3
 }

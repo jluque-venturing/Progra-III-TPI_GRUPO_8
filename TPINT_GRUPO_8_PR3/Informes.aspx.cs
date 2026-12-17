@@ -1,3 +1,4 @@
+using System.Web;
 using Entidades;
 using Negocio;
 using System;
@@ -23,18 +24,6 @@ namespace TPINT_GRUPO_8_PR3
             }
         
             lblUsuario.Text = "Administrador: " + u.Nombre + " " + u.Apellido;
-
-            if (!IsPostBack) {
-                // Inicializa la grilla vacía para que no muestre datos hasta que el usuario genere el informe.
-                gvPresentes.DataSource = new DataTable();
-                gvPresentes.DataBind();
-
-                gvAusentes.DataSource = new DataTable();/*vacia*/
-                gvAusentes.DataBind();
-
-                gvTurnosPorEspecialidad.DataSource = new DataTable();
-                gvTurnosPorEspecialidad.DataBind();
-            }
         }
 
         protected void btnGenerarInformes_Click(object sender, EventArgs e)
@@ -64,6 +53,7 @@ namespace TPINT_GRUPO_8_PR3
             gvAusentes.PageIndex = 0;
             gvTurnosPorEspecialidad.PageIndex = 0;
 
+            pnlResultados.Visible = true;
             MostrarPorcentajes(fechaDesde, fechaHasta);
             MostrarPacientes(fechaDesde, fechaHasta);
             MostrarTurnosPorEspecialidad(fechaDesde, fechaHasta);
@@ -71,7 +61,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
         {
-            Session["usuario"] = null;
+            Session.Clear();
+            Session.Abandon();
             Response.Redirect("Login.aspx");
         }
 

@@ -106,7 +106,6 @@
 
                         <asp:GridView ID="gvMisTurnos" runat="server"
                             AutoGenerateColumns="False"
-                            DataKeyNames="idTurno"
                             ShowHeaderWhenEmpty="True"
                             EmptyDataText="No tiene ningún turno asignado."
                             AllowPaging="True"
@@ -118,6 +117,17 @@
 
                             <Columns>
 
+                                <asp:TemplateField HeaderText="Id Turno">
+                                    <ItemTemplate>
+                                        <asp:Label ID="lbl_it_idTurno" runat="server"
+                                            Text='<%# Eval("idTurno") %>'></asp:Label>
+                                    </ItemTemplate>
+                                    <EditItemTemplate>
+                                        <asp:Label ID="lbl_eit_idTurno" runat="server"
+                                            Text='<%# Eval("idTurno") %>'></asp:Label>
+                                    </EditItemTemplate>
+                                </asp:TemplateField>
+
                                 <asp:TemplateField HeaderText="Fecha">
                                     <ItemTemplate>
                                         <asp:Label ID="lblFecha" runat="server"
@@ -128,7 +138,7 @@
                                 <asp:TemplateField HeaderText="Hora">
                                     <ItemTemplate>
                                         <asp:Label ID="lblHora" runat="server"
-                                            Text='<%# Eval("hora") %>'></asp:Label>
+                                            Text='<%# Eval("hora", "{0:hh\\:mm}") %>'></asp:Label>
                                     </ItemTemplate>
                                 </asp:TemplateField>
 

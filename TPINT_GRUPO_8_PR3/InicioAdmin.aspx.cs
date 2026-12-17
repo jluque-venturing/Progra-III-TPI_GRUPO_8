@@ -25,7 +25,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
         {
-            Session["usuario"] = null;
+            Session.Clear();
+            Session.Abandon();
             Response.Redirect("Login.aspx");
         }
     }//Daina es capaz de leer esto :3

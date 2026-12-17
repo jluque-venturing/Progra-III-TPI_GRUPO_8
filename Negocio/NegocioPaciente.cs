@@ -50,15 +50,39 @@ namespace Negocio
             return p;
         }
 
-        public bool agregarPaciente(Paciente p)
+        public enum ResultadoAlta
         {
-            if (daoPaciente.existePaciente(p.getDni()))
+            Agregado,
+            Reactivado,
+            DniRepetido,
+            ErrorAlGuardar
+        }
+
+        public ResultadoAlta agregarPaciente(Paciente p)
+        {
+            Paciente existente = buscarPorDni(p.getDni());
+
+            if (existente != null)
             {
-                return false;
+                if (existente.getActivo())
+                {
+                    return ResultadoAlta.DniRepetido;
+                }
+
+                // El DNI es de un paciente dado de baja: se reactiva con los datos nuevos
+                if (daoPaciente.reactivarPaciente(p) == 1)
+                {
+                    return ResultadoAlta.Reactivado;
+                }
+                return ResultadoAlta.ErrorAlGuardar;
             }
 
             p.setIdPaciente(daoPaciente.generarIdPaciente());
-            return daoPaciente.agregarPaciente(p) == 1;
+            if (daoPaciente.agregarPaciente(p) == 1)
+            {
+                return ResultadoAlta.Agregado;
+            }
+            return ResultadoAlta.ErrorAlGuardar;
         }
 
         public bool bajaPaciente(string dni)

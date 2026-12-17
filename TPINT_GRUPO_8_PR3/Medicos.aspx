@@ -245,6 +245,9 @@
                     <asp:TextBox ID="txtTelefono" runat="server"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvTelefono" runat="server" ControlToValidate="txtTelefono"
                         ErrorMessage="El teléfono es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
+                    <asp:RegularExpressionValidator ID="revTelefono" runat="server" ControlToValidate="txtTelefono"
+                        ValidationExpression="^\d+$"
+                        ErrorMessage="El teléfono debe contener solamente números." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
                 <td class="auto-style2"></td>
             </tr>
@@ -355,7 +358,7 @@
                     <asp:Label ID="lblUsuario" runat="server" Text="Ingresar Usuario"></asp:Label>
                 </td>
                 <td>
-                    <asp:TextBox ID="txtUsuario" runat="server" style="margin-left: 0px"></asp:TextBox>
+                    <asp:TextBox ID="txtUsuario" runat="server" MaxLength="30" style="margin-left: 0px"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvUsuario" runat="server" ControlToValidate="txtUsuario"
                         ErrorMessage="El usuario es obligatorio." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
@@ -366,7 +369,7 @@
                     <asp:Label ID="lblContraseña" runat="server" Text="Ingrese su contraseña"></asp:Label>
                 </td>
                 <td>
-                    <asp:TextBox ID="txtContraseña" runat="server" TextMode="Password"></asp:TextBox>
+                    <asp:TextBox ID="txtContraseña" runat="server" TextMode="Password" MaxLength="30"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvContraseña" runat="server" ControlToValidate="txtContraseña"
                         ErrorMessage="La contraseña es obligatoria." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                 </td>
@@ -377,7 +380,7 @@
                     <asp:Label ID="lblRepetirContraseña" runat="server" Text="Repetir contraseña"></asp:Label>
                 </td>
                 <td class="auto-style10">
-                    <asp:TextBox ID="txtRepetirContraseña" runat="server" TextMode="Password"></asp:TextBox>
+                    <asp:TextBox ID="txtRepetirContraseña" runat="server" TextMode="Password" MaxLength="30"></asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvContraseña0" runat="server" ControlToValidate="txtRepetirContraseña"
                         ErrorMessage="Debe repetir la contraseña." ForeColor="Red" Display="Dynamic" ValidationGroup="AgregarMedico" />
                     <asp:CompareValidator ID="cvContraseña" runat="server" ControlToValidate="txtRepetirContraseña"

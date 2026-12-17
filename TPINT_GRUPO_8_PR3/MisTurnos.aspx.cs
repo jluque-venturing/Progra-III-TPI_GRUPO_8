@@ -11,25 +11,18 @@ namespace TPINT_GRUPO_8_PR3
 {
     public partial class MisTurnos : System.Web.UI.Page
     {
-        private NegocioTurno negocioTurno = new NegocioTurno();
-
+        NegocioTurno negocioTurno = new NegocioTurno();
         protected void Page_Load(object sender, EventArgs e)
         {
             Usuario u = (Usuario)Session["usuario"];
 
-            if (u == null)
+            if (u == null || u.Tipo != 'M')
             {
                 Response.Redirect("Login.aspx");
                 return;
             }
 
-            if (u.Tipo != 'M')
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
-
-            lblUsuario.Text = u.Nombre + " " + u.Apellido;
+            lblUsuario.Text =  "Médico: " + u.Nombre + " " + u.Apellido;
 
             if (!IsPostBack)
             {
@@ -40,20 +33,21 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
         {
-            Session["usuario"] = null;
+            Session.Clear();/*vacia la sesion*/
+            Session.Abandon();/*elimina la sesion*/
             Response.Redirect("Login.aspx");
         }
 
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
             gvMisTurnos.PageIndex = 0;
+            gvMisTurnos.EditIndex = -1;
             CargarTurnos();
         }
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
-            if (!Page.IsValid)
-            {
+            if (!Page.IsValid) {
                 return;
             }
 
@@ -65,7 +59,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             Usuario u = (Usuario)Session["usuario"];
 
-            gvMisTurnos.DataSource = negocioTurno.filtrarTurnosDelMedico(u.Legajo, LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlAsistencia.SelectedValue, txtBuscar.Text.Trim());
+            gvMisTurnos.DataSource = negocioTurno.filtrarTurnosDelMedico(u.Legajo, txtFechaDesde.Text, txtFechaHasta.Text, ddlAsistencia.SelectedValue, txtBuscar.Text.Trim());
             gvMisTurnos.DataBind();
         }
 
@@ -81,19 +75,8 @@ namespace TPINT_GRUPO_8_PR3
             CargarTurnos();
         }
 
-        /*
-            Este metodo: 
-            Obtiene la fila que se está editando.
-            Recupera el DropDownList y el TextBox mediante FindControl.
-            Comprueba que, si la asistencia es Presente, exista una observación.
-            Obtiene el identificador del turno mediante DataKeys.
-            Crea un objeto Turno y le asigna los valores.
-            Llama a cargarAsistencia() para guardar los datos.
-            Si se guarda correctamente, establece EditIndex = -1 y recarga el listado.
-         */
         protected void gvMisTurnos_RowUpdating(object sender, GridViewUpdateEventArgs e)
         {
-            e.Cancel = true;
             lblMensajeAsistencia.ForeColor = System.Drawing.Color.Red;
 
             GridViewRow fila = gvMisTurnos.Rows[e.RowIndex];
@@ -112,10 +95,9 @@ namespace TPINT_GRUPO_8_PR3
 
             Turno turno = new Turno();
 
-            turno.setIdTurno(gvMisTurnos.DataKeys[e.RowIndex].Value.ToString());
+            turno.setIdTurno(((Label)fila.FindControl("lbl_eit_idTurno")).Text);
             turno.setAsistencia(estado);
             turno.setObservacion(observacion);
-
 
             if (negocioTurno.cargarAsistencia(turno))
             {
@@ -130,18 +112,11 @@ namespace TPINT_GRUPO_8_PR3
             }
         }
 
-        private DateTime? LeerFecha(TextBox txt)
-        {
-            if (txt.Text == "")
-                return null;
-
-            return Convert.ToDateTime(txt.Text);
-        }
-
         protected void gvMisTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvMisTurnos.PageIndex = e.NewPageIndex;
+            gvMisTurnos.EditIndex = -1;
             CargarTurnos();
         }
-    }
+    }//Daina es capaz de leer esto :3
 }

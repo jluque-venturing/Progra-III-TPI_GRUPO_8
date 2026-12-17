@@ -76,8 +76,13 @@ namespace Datos
             }
             if (texto != "")
             {
-                consulta += " AND (P.Nombre LIKE @Texto OR P.Apellido LIKE @Texto OR P.Dni LIKE @Texto)";
-                comando.Parameters.Add("@Texto", SqlDbType.VarChar, 60).Value = "%" + texto + "%";
+                // Coincide con nombre, apellido, DNI o nombre completo (en ambos órdenes) del paciente.
+                consulta += @" AND (P.Nombre LIKE @Texto
+                    OR P.Apellido LIKE @Texto
+                    OR P.Dni LIKE @Texto
+                    OR (P.Nombre + ' ' + P.Apellido) LIKE @Texto
+                    OR (P.Apellido + ' ' + P.Nombre) LIKE @Texto)";
+                comando.Parameters.Add("@Texto", SqlDbType.VarChar, 200).Value = "%" + texto + "%";
             }
 
             consulta += " ORDER BY T.Fecha, T.Hora";
@@ -112,6 +117,21 @@ namespace Datos
             comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = t.getLegajo();
             comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = t.getFecha();
             comando.Parameters.Add("@Hora", SqlDbType.Time).Value = new TimeSpan(t.getHora(), 0, 0);
+
+            return ds.existe(comando);
+        }
+
+        public bool existeTurnoPaciente(string idPaciente, DateTime fecha, int hora)
+        {
+            SqlCommand comando = new SqlCommand(@"
+                SELECT IdTurno
+                FROM Turnos
+                WHERE IdPaciente = @IdPaciente
+                AND Fecha = @Fecha
+                AND Hora = @Hora");
+            comando.Parameters.Add("@IdPaciente", SqlDbType.Char, 8).Value = idPaciente;
+            comando.Parameters.Add("@Fecha", SqlDbType.Date).Value = fecha;
+            comando.Parameters.Add("@Hora", SqlDbType.Time).Value = new TimeSpan(hora, 0, 0);
 
             return ds.existe(comando);
         }
@@ -151,7 +171,7 @@ namespace Datos
             }
             catch (SqlException ex)
             {
-                // 2627 / 2601: violación de UNIQUE (médico, fecha, hora). Se informa por qué "no se agregó".
+                // 2627 / 2601: violación de UNIQUE (médico o paciente, fecha, hora). Se informa por qué "no se agregó".
                 if (ex.Number == 2627 || ex.Number == 2601)
                 {
                     return 0;
@@ -235,8 +255,15 @@ namespace Datos
             ON M.IdEspecialidad = E.IdEspecialidad
         WHERE T.Activo = 1
         AND (
-            P.Apellido LIKE @Texto
+            P.Nombre LIKE @Texto
+            OR P.Apellido LIKE @Texto
+            OR P.Dni LIKE @Texto
+            OR (P.Nombre + ' ' + P.Apellido) LIKE @Texto
+            OR (P.Apellido + ' ' + P.Nombre) LIKE @Texto
+            OR M.Nombre LIKE @Texto
             OR M.Apellido LIKE @Texto
+            OR (M.Nombre + ' ' + M.Apellido) LIKE @Texto
+            OR (M.Apellido + ' ' + M.Nombre) LIKE @Texto
         )";
 
             SqlCommand comando = new SqlCommand();

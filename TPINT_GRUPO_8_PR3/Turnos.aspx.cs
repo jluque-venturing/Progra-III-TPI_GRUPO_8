@@ -23,57 +23,50 @@ namespace TPINT_GRUPO_8_PR3
         {
             Usuario u = (Usuario)Session["usuario"];
 
-            if (u == null)
+            if (u == null || u.Tipo != 'A')
             {
                 Response.Redirect("Login.aspx");
                 return;
             }
 
-            if (u.Tipo != 'A')
-            {
-                Response.Redirect("Login.aspx");
-                return;
-            }
-
-            lblUsuario.Text = u.Nombre + " " + u.Apellido;
+            lblUsuario.Text = "Administrador: " + u.Nombre + " " + u.Apellido;
 
             if (!IsPostBack)
             {
                 cargarFiltroEspecialidades();
-                cargarGvTurnos();
+                cargarGvTurnosFiltrados();
                 cargarEspecialidades();
             }
         }
 
         protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
         {
-            Session["usuario"] = null;
+            Session.Clear();
+            Session.Abandon();
             Response.Redirect("Login.aspx");
         }
 
-        // Controla el cambio de página del GridView y vuelve a cargar los resultados.
         protected void gvTurnos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvTurnos.PageIndex = e.NewPageIndex;
-            cargarGvTurnos();
+            cargarGvTurnosFiltrados();
         }
 
-        // Ejecuta la búsqueda de turnos utilizando el texto ingresado.
-        // Si el campo está vacío, muestra todos los turnos activos.
-        private void cargarGvTurnos()
+        private void cargarGvTurnosFiltrados()
         {
-            DataTable dt = negocioTurno.filtrarTurnosDeTodosLosMedicos(txtBuscarTurno.Text.Trim(), LeerFecha(txtFechaDesde), LeerFecha(txtFechaHasta), ddlFiltroEspecialidad.SelectedValue);
+            DataTable dt = negocioTurno.filtrarTurnosDeTodosLosMedicos(txtBuscarTurno.Text.Trim(), txtFechaDesde.Text, txtFechaHasta.Text, ddlFiltroEspecialidad.SelectedValue);
 
             gvTurnos.DataSource = dt;
             gvTurnos.DataBind();
         }
 
-        // Ejecuta la búsqueda cuando el usuario presiona el botón Buscar.
-        // Vuelve a la primera página para evitar mostrar una página inexistente.
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
+            if (!Page.IsValid)
+                return;
+
             gvTurnos.PageIndex = 0;
-            cargarGvTurnos();
+            cargarGvTurnosFiltrados();
         }
 
         protected void btnAplicarFiltro_Click(object sender, EventArgs e)
@@ -82,7 +75,7 @@ namespace TPINT_GRUPO_8_PR3
                 return;
 
             gvTurnos.PageIndex = 0;
-            cargarGvTurnos();
+            cargarGvTurnosFiltrados();
         }
 
         private void cargarFiltroEspecialidades()
@@ -91,50 +84,43 @@ namespace TPINT_GRUPO_8_PR3
             ddlFiltroEspecialidad.DataTextField = "Nombre";
             ddlFiltroEspecialidad.DataValueField = "IdEspecialidad";
             ddlFiltroEspecialidad.DataBind();
+            ddlFiltroEspecialidad.Items.Insert(0, new ListItem("Todas", ""));
         }
 
-        private DateTime? LeerFecha(TextBox txt)
-        {
-            if (txt.Text == "")
-                return null;
-
-            return Convert.ToDateTime(txt.Text);
-        }
-
-        // Obtiene las especialidades disponibles y las carga en el DropDownList.
+        
         private void cargarEspecialidades()
         {
             ddlEspecialidad.DataSource = negocioEspecialidad.getTabla();
             ddlEspecialidad.DataTextField = "Nombre";
             ddlEspecialidad.DataValueField = "IdEspecialidad";
             ddlEspecialidad.DataBind();
+            ddlEspecialidad.Items.Insert(0, new ListItem("-- Seleccionar --", "0"));
         }
 
-        // Actualiza la lista de médicos según la especialidad seleccionada.
         protected void ddlEspecialidad_SelectedIndexChanged(object sender, EventArgs e)
         {
             ddlMedico.Items.Clear();
             ddlMedico.Items.Add(new ListItem("-- Seleccionar --", "0"));
             LimpiarHorarios();
 
-            if (ddlEspecialidad.SelectedValue == "0") return;
+            if (ddlEspecialidad.SelectedValue == "0") return;//si no se eligio especialidad, no se cargan medicos
 
             DataTable medicos = negocioMedico.filtrarPorEspecialidad("", ddlEspecialidad.SelectedValue);
 
             foreach (DataRow fila in medicos.Rows)
             {
-                string nombreCompleto = fila["apellido"] + ", " + fila["nombre"];
+                string nombreCompleto = fila["apellido"] + ", " + fila["nombre"];//muestra el ddlmedicos con apellido, nombre
                 ddlMedico.Items.Add(new ListItem(nombreCompleto, fila["legajo"].ToString()));
             }
         }
 
-        // Los horarios dependen del médico: si cambia, se vuelven a cargar.
         protected void ddlMedico_SelectedIndexChanged(object sender, EventArgs e)
         {
             LimpiarHorarios();
 
-            if (txtFecha.Text != "")
+            if (txtFecha.Text != "") {
                 CargarHorarios();
+            }
         }
 
         protected void txtFecha_TextChanged(object sender, EventArgs e)
@@ -149,7 +135,6 @@ namespace TPINT_GRUPO_8_PR3
             ddlHorario.Items.Add(new ListItem("-- Seleccionar --", "0"));
         }
 
-        // Limpia los horarios y carga los disponibles para el médico y la fecha seleccionados.
         private void CargarHorarios()
         {
             LimpiarHorarios();
@@ -158,13 +143,14 @@ namespace TPINT_GRUPO_8_PR3
 
 
             foreach (string hora in negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, DateTime.Parse(txtFecha.Text)))
+            {
                 ddlHorario.Items.Add(new ListItem(hora, hora));
+            }
         }
 
         // Busca un paciente por su DNI y verifica que exista y esté activo.
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
-            ViewState["IdPaciente"] = null;
             lblPaciente.ForeColor = System.Drawing.Color.Red;
 
             if (!Page.IsValid)
@@ -184,45 +170,66 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            ViewState["IdPaciente"] = p.getIdPaciente();
             lblPaciente.ForeColor = System.Drawing.Color.Black;
             lblPaciente.Text = p.getApellido() + ", " + p.getNombre();
         }
 
-        // Valida los datos ingresados y solicita la asignación del turno.
         protected void btnAsignar_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid || !ValidarFecha())
                 return;
 
-            if (ViewState["IdPaciente"] == null)
+            lblMensaje.ForeColor = System.Drawing.Color.Red;
+
+            Paciente p = negocioPaciente.buscarPorDni(txtDNI.Text.Trim());
+
+            if (p == null)
             {
-                lblMensaje.ForeColor = System.Drawing.Color.Red;
-                lblMensaje.Text = "Busque un paciente antes de asignar el turno";
+                lblMensaje.Text = "No existe un paciente con ese DNI";
+                return;
+            }
+
+            if (!p.getActivo())
+            {
+                lblMensaje.Text = "El paciente está dado de baja";
                 return;
             }
 
             Turno t = new Turno();
             t.setLegajo(ddlMedico.SelectedValue);
-            t.setIdPaciente(ViewState["IdPaciente"].ToString());
+            t.setIdPaciente(p.getIdPaciente());
             t.setFecha(DateTime.Parse(txtFecha.Text));
             t.setHora(TimeSpan.Parse(ddlHorario.SelectedValue).Hours);
 
+            if (t.getFecha().Date.AddHours(t.getHora()) <= DateTime.Now)
+            {
+                lblMensaje.Text = "No se puede asignar un turno en un horario que ya pasó";
+                return;
+            }
 
-            if (negocioTurno.agregarTurnoSiEstaLibre(t))
+            NegocioTurno.ResultadoAsignacion resultado = negocioTurno.agregarTurnoSiEstaLibre(t);
+
+            if (resultado == NegocioTurno.ResultadoAsignacion.Asignado)
             {
                 LimpiarControles();
+                cargarGvTurnosFiltrados();
                 lblMensaje.ForeColor = System.Drawing.Color.Green;
                 lblMensaje.Text = "Se asignó el turno correctamente";
             }
+            else if (resultado == NegocioTurno.ResultadoAsignacion.MedicoOcupado)
+            {
+                lblMensaje.Text = "El médico ya tiene un turno en ese horario";
+            }
+            else if (resultado == NegocioTurno.ResultadoAsignacion.PacienteOcupado)
+            {
+                lblMensaje.Text = "El paciente ya tiene un turno en ese horario";
+            }
             else
             {
-                lblMensaje.ForeColor = System.Drawing.Color.Red;
-                lblMensaje.Text = "El médico ya tiene un turno en ese horario";
+                lblMensaje.Text = "No se pudo asignar el turno. El médico o el paciente ya tienen un turno en ese horario";
             }
         }
 
-        // Restablece los controles del formulario después de asignar un turno.
         private void LimpiarControles()
         {
             ddlEspecialidad.SelectedIndex = 0;
@@ -231,13 +238,10 @@ namespace TPINT_GRUPO_8_PR3
             txtFecha.Text = "";
             LimpiarHorarios();
             txtDNI.Text = "";
-            ViewState["IdPaciente"] = null;
             lblPaciente.ForeColor = System.Drawing.Color.Black;
             lblPaciente.Text = "Ingrese un DNI para buscar al paciente";
         }
 
-        // Comprueba que la fecha sea válida, no sea anterior al día actual
-        // y que el médico seleccionado atienda ese día.
         private bool ValidarFecha()
         {
             lblMensajeFecha.Text = "";

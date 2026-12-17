@@ -1,3 +1,4 @@
+using System.Web;
 using Entidades;
 using Negocio;
 using System;
@@ -36,7 +37,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void lbtnCerrarSesion_Click(object sender, EventArgs e)
         {
-            Session["usuario"] = null;
+            Session.Clear();
+            Session.Abandon();
             Response.Redirect("Login.aspx");
         }
 
@@ -104,18 +106,21 @@ namespace TPINT_GRUPO_8_PR3
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
             gvMedicos.PageIndex = 0;
+            gvMedicos.SelectedIndex = -1;
             MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
             gvMedicos.PageIndex = 0;
+            gvMedicos.SelectedIndex = -1;
             MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
         protected void gvMedicos_PageIndexChanging(object sender, GridViewPageEventArgs e)
         {
             gvMedicos.PageIndex = e.NewPageIndex;
+            gvMedicos.SelectedIndex = -1;
             MostrarMedicosFiltrados(txtBuscar.Text.Trim());
         }
 
@@ -129,7 +134,7 @@ namespace TPINT_GRUPO_8_PR3
             lblMensaje.Text = string.Empty;
             lblMensaje.ForeColor = System.Drawing.Color.Red;
 
-            if (txtContraseña.Text != txtRepetirContraseña.Text)
+            if (txtContraseña.Text.Trim() != txtRepetirContraseña.Text.Trim())
             {
                 lblMensaje.Text = "Las contraseñas no coinciden.";
                 return;
@@ -163,6 +168,12 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
+            if (resultado == NegocioMedico.ResultadoAlta.MedicoDadoDeBaja)
+            {
+                lblMensaje.Text = "El DNI o el legajo ingresado pertenece a un médico dado de baja.";
+                return;
+            }
+
             if (resultado == NegocioMedico.ResultadoAlta.ErrorAlGuardar)
             {
                 lblMensaje.Text = "No se pudo agregar el médico en la base de datos.";
@@ -171,15 +182,17 @@ namespace TPINT_GRUPO_8_PR3
 
             MostrarMedicosFiltrados(txtBuscar.Text.Trim());
 
-            if (GuardarHorarios(txtLegajo.Text.Trim()))
+            bool reactivado = resultado == NegocioMedico.ResultadoAlta.Reactivado;
+
+            if (GuardarHorarios(txtLegajo.Text.Trim(), reactivado))
             {
                 lblMensaje.ForeColor = System.Drawing.Color.Green;
-                lblMensaje.Text = "Se agregó correctamente en la base de datos.";
+                lblMensaje.Text = reactivado ? "Médico reactivado correctamente" : "Se agregó correctamente en la base de datos.";
                 LimpiarControles();
             }
             else
             {
-                lblMensaje.Text = "El médico se agregó, pero no se pudieron guardar todos los horarios.";
+                lblMensaje.Text = reactivado ? "El médico se reactivó, pero no se pudieron guardar todos los horarios." : "El médico se agregó, pero no se pudieron guardar todos los horarios.";
             }
         }
 
@@ -200,7 +213,7 @@ namespace TPINT_GRUPO_8_PR3
             m.setTelefono(txtTelefono.Text.Trim());
             m.setIdEspecialidad(ddlEspecialidad.SelectedValue);
             m.setUsuario(txtUsuario.Text.Trim());
-            m.setClave(txtContraseña.Text);
+            m.setClave(txtContraseña.Text.Trim());
 
             return m;
         }
@@ -241,7 +254,8 @@ namespace TPINT_GRUPO_8_PR3
             return false;
         }
 
-        private bool GuardarHorarios(string legajo)
+        // Si es una reactivación, se reemplazan los horarios que el médico tenía antes de la baja.
+        private bool GuardarHorarios(string legajo, bool reemplazar)
         {
             TimeSpan desde = TimeSpan.Parse(ddlHoraInicio.SelectedValue);
             TimeSpan hasta = TimeSpan.Parse(ddlHoraFin.SelectedValue);
@@ -253,6 +267,11 @@ namespace TPINT_GRUPO_8_PR3
                 if (item.Selected) { //tildado
                     dias.Add(item.Value);
                 }
+            }
+
+            if (reemplazar)
+            {
+                return negocio.modificarHorarios(legajo, dias, desde, hasta);
             }
 
             int cantidad = negocio.agregarHorarioMedicoEnVariosDias(legajo, dias, desde, hasta);
@@ -465,7 +484,7 @@ namespace TPINT_GRUPO_8_PR3
                 return;
             }
 
-            if (txtClaveMod.Text != txtRepetirClaveMod.Text)
+            if (txtClaveMod.Text.Trim() != txtRepetirClaveMod.Text.Trim())
             {
                 lblMensajeUsuario.Text = "Las contraseñas no coinciden";
                 return;
@@ -478,7 +497,7 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             string legajo = ViewState["LegajoUsuario"].ToString();
-            NegocioMedico.ResultadoModificacionUsuario resultado = negocio.modificarUsuario(legajo, txtUsuarioMod.Text.Trim(), txtClaveMod.Text);
+            NegocioMedico.ResultadoModificacionUsuario resultado = negocio.modificarUsuario(legajo, txtUsuarioMod.Text.Trim(), txtClaveMod.Text.Trim());
 
             if (resultado == NegocioMedico.ResultadoModificacionUsuario.UsuarioRepetido)
             {

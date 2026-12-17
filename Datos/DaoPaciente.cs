@@ -112,6 +112,13 @@ namespace Datos
             return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarPaciente");
         }
 
+        public int reactivarPaciente(Paciente p)
+        {
+            SqlCommand comando = new SqlCommand();
+            armarParametrosModificar(comando, p);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spReactivarPaciente");
+        }
+
         public int bajaPaciente(string dni)
         {
             SqlCommand comando = new SqlCommand();
@@ -196,7 +203,9 @@ namespace Datos
         WHERE P.Activo = 1
           AND (P.Nombre LIKE @Filtro
             OR P.Apellido LIKE @Filtro
-            OR P.Dni LIKE @Filtro)";
+            OR P.Dni LIKE @Filtro
+            OR (P.Nombre + ' ' + P.Apellido) LIKE @Filtro
+            OR (P.Apellido + ' ' + P.Nombre) LIKE @Filtro)";
 
             SqlCommand comando = new SqlCommand();
             comando.Parameters.Add("@Filtro", SqlDbType.VarChar, 200).Value = "%" + filtro + "%";

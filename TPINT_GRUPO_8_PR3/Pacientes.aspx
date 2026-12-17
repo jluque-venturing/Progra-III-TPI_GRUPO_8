@@ -315,21 +315,12 @@
             PageSize="10"
             OnPageIndexChanging="gvPacientes_PageIndexChanging"
             OnSelectedIndexChanged="gvPacientes_SelectedIndexChanged"
-            OnRowEditing="gvPacientes_RowEditing"
-            OnRowCancelingEdit="gvPacientes_RowCancelingEdit"
-            OnRowUpdating="gvPacientes_RowUpdating"
-            OnRowDeleting="gvPacientes_RowDeleting"
-            OnRowDataBound="gvPacientes_RowDataBound">
+            OnRowDeleting="gvPacientes_RowDeleting">
                 <Columns>
                     <asp:TemplateField HeaderText="">
                         <ItemTemplate>
                             <asp:LinkButton ID="lbtnSeleccionar" runat="server" CommandName="Select" Text="Seleccionar" CausesValidation="False" />
-                            <asp:LinkButton ID="lbtnEditar" runat="server" CommandName="Edit" Text="Editar" CausesValidation="False" />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:LinkButton ID="lbtnActualizar" runat="server" CommandName="Update" Text="Actualizar" CausesValidation="True" ValidationGroup="EditarPaciente" />
-                            <asp:LinkButton ID="lbtnCancelar" runat="server" CommandName="Cancel" Text="Cancelar" CausesValidation="False" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField HeaderText="">
                         <ItemTemplate>
@@ -337,133 +328,71 @@
                                 CausesValidation="False"
                                 OnClientClick="return confirm('¿Está seguro que desea eliminar el registro?');" />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                        </EditItemTemplate>
                     </asp:TemplateField>
                     <asp:TemplateField HeaderText="DNI">
                         <ItemTemplate>
                             <asp:Label ID="lblDni" runat="server" Text='<%# Bind("Dni") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:Label ID="lblDniEditar" runat="server" Text='<%# Bind("Dni") %>' />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Nombre">
                         <ItemTemplate>
                             <asp:Label ID="lblNombre" runat="server" Text='<%# Bind("Nombre") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtNombreEditar" runat="server" Text='<%# Bind("Nombre") %>' />
-                            <asp:RequiredFieldValidator ID="rfvNombreEditar" runat="server" ControlToValidate="txtNombreEditar" ErrorMessage="El nombre es obligatorio."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Apellido">
                         <ItemTemplate>
                             <asp:Label ID="lblApellido" runat="server" Text='<%# Bind("Apellido") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtApellidoEditar" runat="server" Text='<%# Bind("Apellido") %>' />
-                            <asp:RequiredFieldValidator ID="rfvApellidoEditar" runat="server" ControlToValidate="txtApellidoEditar" ErrorMessage="El apellido es obligatorio."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Sexo">
                         <ItemTemplate>
                             <asp:Label ID="lblSexo" runat="server" Text='<%# Bind("Sexo") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:DropDownList ID="ddlSexoEditar" runat="server" SelectedValue='<%# Bind("Sexo") %>'>
-                                <asp:ListItem Text="Masculino" Value="M" />
-                                <asp:ListItem Text="Femenino" Value="F" />
-                                </asp:DropDownList>
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Nacionalidad">
                         <ItemTemplate>
                             <asp:Label ID="lblNacionalidad" runat="server" Text='<%# Bind("Nacionalidad") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtNacionalidadEditar" runat="Server" Text='<%# Bind("Nacionalidad") %>'/>
-                            <asp:RequiredFieldValidator ID="rfvNacionalidadEditar" runat="server" ControlToValidate="txtNacionalidadEditar" ErrorMessage="La nacionalidad es obligatoria."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Fecha de nacimiento">
                         <ItemTemplate>
                             <asp:Label ID="lblFechaNacimiento" runat="server" Text='<%# Bind("FechaNacimiento", "{0:dd/MM/yyyy}") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtFechaNacimientoEditar" runat="server" TextMode="Date" Text='<%# Bind("FechaNacimiento", "{0:yyyy-MM-dd}") %>' />
-                            <asp:RequiredFieldValidator ID="rfvFechaNacimientoEditar" runat="server" ControlToValidate="txtFechaNacimientoEditar" ErrorMessage="La fecha de nacimiento es obligatoria."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Dirección">
                         <ItemTemplate>
                             <asp:Label ID="lblDireccion" runat="server" Text='<%# Bind("Direccion") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtDireccionEditar" runat="server" Text='<%# Bind("Direccion") %>' />
-                            <asp:RequiredFieldValidator ID="rfvDireccionEditar" runat="server" ControlToValidate="txtDireccionEditar" ErrorMessage="La dirección es obligatoria."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Email">
                         <ItemTemplate>
                             <asp:Label ID="lblEmail" runat="server" Text='<%# Bind("Email") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtEmailEditar" runat="server" Text='<%# Bind("Email") %>' />
-                            <asp:RequiredFieldValidator ID="rfvEmailEditar" runat="server" ControlToValidate="txtEmailEditar" ErrorMessage="El email es obligatorio."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                            <asp:RegularExpressionValidator ID="revEmailEditar" runat="server" ControlToValidate="txtEmailEditar"
-                                ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" ErrorMessage="Ingrese un email con formato válido."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Teléfono">
                         <ItemTemplate>
                             <asp:Label ID="lblTelefono" runat="server" Text='<%# Bind("Telefono") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:TextBox ID="txtTelefonoEditar" runat="server" Text = '<%# Bind("Telefono") %>' />
-                            <asp:RequiredFieldValidator ID="rfvTelefonoEditar" runat="server" ControlToValidate="txtTelefonoEditar" ErrorMessage="El teléfono es obligatorio."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                            <asp:RegularExpressionValidator ID="revTelefonoEditar" runat="server" ControlToValidate="txtTelefonoEditar"
-                                ValidationExpression="^\d+$" ErrorMessage="El teléfono debe contener solamente números."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Localidad">
                         <ItemTemplate>
                             <asp:Label ID="lblLocalidad" runat="server" Text='<%# Bind("Localidad") %>' />
                         </ItemTemplate>
-                        <EditItemTemplate>
-                            <asp:DropDownList ID="ddlLocalidadEditar" runat="server" > </asp:DropDownList>
-                            <asp:RequiredFieldValidator ID="rfvLocalidadEditar" runat="server" ControlToValidate="ddlLocalidadEditar" InitialValue="" ErrorMessage="Debe seleccionar una localidad."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                        </EditItemTemplate>
                     </asp:TemplateField>
 
                     <asp:TemplateField HeaderText="Provincia">
                         <ItemTemplate>
                             <asp:Label ID="lblProvincia" runat="server" Text='<%# Bind("Provincia") %>' />
                         </ItemTemplate>
-                            <EditItemTemplate>
-                                <asp:DropDownList ID="ddlProvinciaEditar" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlProvinciaEditar_SelectedIndexChanged"> </asp:DropDownList> 
-                            <asp:RequiredFieldValidator ID="rfvProvinciaEditar" runat="server" ControlToValidate="ddlProvinciaEditar" InitialValue="" ErrorMessage="Debe seleccionar una provincia."
-                                ForeColor="Red" Display="Dynamic" ValidationGroup="EditarPaciente" />
-                            </EditItemTemplate>
                     </asp:TemplateField>
 
                 </Columns>

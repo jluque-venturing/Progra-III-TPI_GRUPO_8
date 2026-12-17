@@ -52,8 +52,7 @@
                 </td>
 
                 <td class="auto-style3">
-                    <asp:DropDownList ID="ddlEspecialidad" runat="server" AppendDataBoundItems="True" AutoPostBack="True" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged">
-                        <asp:ListItem Text="-- Seleccionar --" Value="0"/>
+                    <asp:DropDownList ID="ddlEspecialidad" runat="server" AutoPostBack="True" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged">
                     </asp:DropDownList>
                     <asp:RequiredFieldValidator ID="rfvEspecialidad" runat="server" ControlToValidate="ddlEspecialidad" InitialValue="0"
                         ValidationGroup="AsignarTurno" ErrorMessage="Seleccione una especialidad" ForeColor="Red" Display="Dynamic">
@@ -232,7 +231,7 @@
 
                 <td>
                     <asp:Button ID="btnFiltrar" runat="server"
-                        Text="Buscar" OnClick="btnFiltrar_Click" />
+                        Text="Buscar" ValidationGroup="FiltrarTurnos" OnClick="btnFiltrar_Click" />
                 </td>
             </tr>
 
@@ -244,8 +243,7 @@
                 </td>
 
                 <td class="auto-style3">
-                    <asp:DropDownList ID="ddlFiltroEspecialidad" runat="server" AppendDataBoundItems="True">
-                        <asp:ListItem Text="Todas" Value="" />
+                    <asp:DropDownList ID="ddlFiltroEspecialidad" runat="server">
                     </asp:DropDownList>
                 </td>
 
@@ -326,7 +324,7 @@
                                 HeaderText="Fecha" DataFormatString="{0:dd/MM/yyyy}" />
 
                             <asp:BoundField DataField="Horario"
-                                HeaderText="Horario" />
+                                HeaderText="Horario" DataFormatString="{0:hh\:mm}" />
 
                         </Columns>
 

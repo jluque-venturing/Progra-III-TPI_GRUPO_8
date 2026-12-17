@@ -54,7 +54,7 @@ namespace Datos
                     P.Apellido,
                     P.Nombre,
                     FORMAT(T.Fecha, 'dd/MM/yyyy') AS Fecha,
-                    T.Hora
+                    CONVERT(CHAR(5), T.Hora, 108) AS Hora
                 FROM Turnos T
                 INNER JOIN Pacientes P ON P.IdPaciente = T.IdPaciente
                 WHERE T.Activo = 1

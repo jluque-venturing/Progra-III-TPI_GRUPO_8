@@ -39,6 +39,9 @@ namespace Datos
             M.Nombre LIKE @Filtro
             OR M.Apellido LIKE @Filtro
             OR M.Legajo LIKE @Filtro
+            OR M.Dni LIKE @Filtro
+            OR (M.Nombre + ' ' + M.Apellido) LIKE @Filtro
+            OR (M.Apellido + ' ' + M.Nombre) LIKE @Filtro
         )";
 
             SqlCommand comando = new SqlCommand(consulta);
@@ -106,6 +109,9 @@ namespace Datos
                     M.Nombre LIKE @Filtro
                     OR M.Apellido LIKE @Filtro
                     OR M.Legajo LIKE @Filtro
+                    OR M.Dni LIKE @Filtro
+                    OR (M.Nombre + ' ' + M.Apellido) LIKE @Filtro
+                    OR (M.Apellido + ' ' + M.Nombre) LIKE @Filtro
                 )";
 
             SqlCommand comando = new SqlCommand(consulta);
@@ -153,6 +159,22 @@ namespace Datos
             SqlCommand comando = new SqlCommand("SELECT Dni FROM Medicos WHERE Dni = @Dni");
             comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = dni;
             return ds.existe(comando);
+        }
+
+        // Devuelve los médicos (activos o no) que usan ese legajo o ese DNI.
+        public DataTable getMedicosPorLegajoODni(string legajo, string dni)
+        {
+            SqlCommand comando = new SqlCommand("SELECT Legajo, Dni, Activo FROM Medicos WHERE Legajo = @Legajo OR Dni = @Dni");
+            comando.Parameters.Add("@Legajo", SqlDbType.Char, 8).Value = legajo;
+            comando.Parameters.Add("@Dni", SqlDbType.Char, 15).Value = dni;
+            return ds.ObtenerTabla("Medicos", comando);
+        }
+
+        public int reactivarMedico(Medico m)
+        {
+            SqlCommand comando = new SqlCommand();
+            ArmarParametrosMedicoAgregar(comando, m);
+            return ds.EjecutarProcedimientoAlmacenado(comando, "spReactivarMedico");
         }
 
         private string generarIdHorario()

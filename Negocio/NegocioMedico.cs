@@ -53,10 +53,14 @@ namespace Negocio
             List<TimeSpan> horasOcupadas = obtenerHorasOcupadas(legajo, fecha);
             TimeSpan unaHora = TimeSpan.FromHours(1);
 
+            bool esHoy = fecha.Date == DateTime.Today;
+            int horaActual = DateTime.Now.Hour;
+
             TimeSpan hora = horaInicio;
             while (hora < horaFin)
             {
-                if (!horasOcupadas.Contains(hora))
+                bool yaPaso = esHoy && hora.Hours <= horaActual;/*si es hoy, solo se ofrecen horas futuras*/
+                if (!yaPaso && !horasOcupadas.Contains(hora))
                 {
                     horariosLibres.Add(hora.ToString(@"hh\:mm"));
                 }
@@ -127,25 +131,73 @@ namespace Negocio
             LegajoRepetido,
             DniRepetido,
             UsuarioRepetido,
+            MedicoDadoDeBaja,
+            Reactivado,
             ErrorAlGuardar
         }
 
         public ResultadoAlta agregarMedico(Medico m)
         {
-            if (daoMedico.existeLegajo(m.getLegajo().Trim()))
-            {
-                return ResultadoAlta.LegajoRepetido;
-            }
-
-            if (daoMedico.existeDNI(m.getDni().Trim()))
-            {
-                return ResultadoAlta.DniRepetido;
-            }
-
+            string legajo = m.getLegajo().Trim();
+            string dni = m.getDni().Trim();
             bool tieneUsuario = !string.IsNullOrWhiteSpace(m.getUsuario());
-            if (tieneUsuario && daoMedico.existeUsuario(m.getUsuario().Trim()))
+
+            // Médicos (activos o dados de baja) que ya usan ese legajo o ese DNI
+            DataTable existentes = daoMedico.getMedicosPorLegajoODni(legajo, dni);
+            bool reactivar = false;
+
+            if (existentes.Rows.Count > 0)
             {
-                return ResultadoAlta.UsuarioRepetido;
+                bool legajoActivo = false;
+                bool dniActivo = false;
+
+                foreach (DataRow fila in existentes.Rows)
+                {
+                    bool activo = Convert.ToBoolean(fila["Activo"]);
+                    legajoActivo = legajoActivo || (activo && fila["Legajo"].ToString().Trim() == legajo);
+                    dniActivo = dniActivo || (activo && fila["Dni"].ToString().Trim() == dni);
+                }
+
+                if (legajoActivo)
+                {
+                    return ResultadoAlta.LegajoRepetido;
+                }
+
+                if (dniActivo)
+                {
+                    return ResultadoAlta.DniRepetido;
+                }
+
+                // Solo se reactiva si es un único médico dado de baja con el mismo legajo y el mismo DNI
+                reactivar = existentes.Rows.Count == 1
+                    && existentes.Rows[0]["Legajo"].ToString().Trim() == legajo
+                    && existentes.Rows[0]["Dni"].ToString().Trim() == dni;
+
+                if (!reactivar)
+                {
+                    return ResultadoAlta.MedicoDadoDeBaja;
+                }
+            }
+
+            if (tieneUsuario)
+            {
+                // Al reactivar, el usuario que el médico ya tenía no cuenta como repetido
+                string usuarioActual = reactivar ? daoMedico.getUsuarioPorLegajo(legajo) : "";
+                bool esSuUsuario = reactivar && string.Equals(m.getUsuario().Trim(), usuarioActual, StringComparison.OrdinalIgnoreCase);
+
+                if (!esSuUsuario && daoMedico.existeUsuario(m.getUsuario().Trim()))
+                {
+                    return ResultadoAlta.UsuarioRepetido;
+                }
+            }
+
+            if (reactivar)
+            {
+                if (daoMedico.reactivarMedico(m) > 0)
+                {
+                    return ResultadoAlta.Reactivado;
+                }
+                return ResultadoAlta.ErrorAlGuardar;
             }
 
             int filasAgregadas = daoMedico.agregarMedico(m);
