@@ -186,7 +186,17 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             DateTime fecha = DateTime.Parse(txtFecha.Text);
-            if (!negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, fecha).Contains(ddlHorario.SelectedValue))
+            bool horarioLibre = false;
+
+            foreach (string hora in negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, fecha))
+            {
+                if (hora == ddlHorario.SelectedValue)
+                {
+                    horarioLibre = true;
+                }
+            }
+
+            if (!horarioLibre)
             {
                 lblMensaje.Text = "El horario elegido no está disponible ese día (ocupado, ya pasó o fuera del horario del médico)";
                 return;
