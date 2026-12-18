@@ -134,7 +134,7 @@ namespace TPINT_GRUPO_8_PR3
 
             foreach (string hora in negocioMedico.horariosDelMedico(ddlMedico.SelectedValue))
             {
-                ddlHorario.Items.Add(new ListItem(hora, hora));
+                ddlHorario.Items.Add(new ListItem(hora, hora));  // clave, valor
             }
         }
 
