@@ -146,9 +146,7 @@ namespace TPINT_GRUPO_8_PR3
 
             Medico medicoNuevo = ConstruirMedicoDesdeFormulario();
 
-            NegocioMedico.ResultadoAlta resultado = negocio.agregarMedico(medicoNuevo);/*el medico que se intenta
-                                                                                       agregar a la base, devuelve
-                                                                                       1 de las opciones del enum*/
+            NegocioMedico.ResultadoAlta resultado = negocio.agregarMedico(medicoNuevo);
 
             if (resultado == NegocioMedico.ResultadoAlta.UsuarioRepetido)
             {
@@ -519,6 +517,6 @@ namespace TPINT_GRUPO_8_PR3
             txtRepetirClaveMod.Text = string.Empty;
             lblMedicoUsuario.Text = "Seleccione un médico en la grilla para modificar su usuario";
             ViewState["LegajoUsuario"] = null;
-        }//Daina es capaz de leer esto :3
+        }
     }
 }

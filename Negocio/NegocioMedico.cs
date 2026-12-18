@@ -64,7 +64,7 @@ namespace Negocio
             for (int hora = desde.Hours; hora < hasta.Hours; hora++)
             {
                 bool estaOcupada = horasOcupadas.Contains(hora);
-                bool yaPaso = esHoy && hora <= DateTime.Now.Hour;/*si es hoy, solo se ofrecen horas futuras*/
+                bool yaPaso = esHoy && hora <= DateTime.Now.Hour;
 
                 if (!estaOcupada && !yaPaso)
                 {
@@ -326,6 +326,6 @@ namespace Negocio
             return ResultadoModificacionUsuario.ErrorAlGuardar;
         }
 
-        //Daina es capaz de leer esto :3
+       
     }
 }

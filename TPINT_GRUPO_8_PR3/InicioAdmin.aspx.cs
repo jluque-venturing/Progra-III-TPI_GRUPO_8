@@ -29,5 +29,5 @@ namespace TPINT_GRUPO_8_PR3
             Session.Abandon();
             Response.Redirect("Login.aspx");
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

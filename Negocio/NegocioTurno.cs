@@ -63,5 +63,5 @@ namespace Negocio
         {
             return daoTurno.filtrarTurnosDeTodosLosMedicos(texto, desde, hasta, idEspecialidad);
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

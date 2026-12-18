@@ -49,7 +49,7 @@ namespace Negocio
 
         private void AgregarColumnaPorcentaje(DataTable tabla, int totalTurnos)
         {
-            tabla.Columns.Add("Porcentaje", typeof(decimal));/*crea una columna llamada porcentaje, cuyo tipo será decimal*/
+            tabla.Columns.Add("Porcentaje", typeof(decimal));
             foreach (DataRow fila in tabla.Rows)
             {
                 int cantidad = Convert.ToInt32(fila["Cantidad"]);
@@ -57,10 +57,9 @@ namespace Negocio
             }
         }
 
-        // Devuelve qué porcentaje representa "cantidad" sobre "total", redondeado a 2 decimales.
         private decimal CalcularPorcentaje(int cantidad, int total)
         {
             return Math.Round(cantidad * 100m / total, 2);
-        }//Daina es capaz de leer esto :3
+        }
     }
 }

@@ -122,5 +122,5 @@ namespace TPINT_GRUPO_8_PR3
             gvMisTurnos.EditIndex = -1;
             CargarTurnos();
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

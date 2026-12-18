@@ -71,5 +71,5 @@ namespace Datos
             }
             return 2;/*existe el medico pero esta inactivo*/
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

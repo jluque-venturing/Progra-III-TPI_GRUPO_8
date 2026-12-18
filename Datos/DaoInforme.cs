@@ -96,5 +96,5 @@ namespace Datos
 
             return ds.ObtenerTabla("TurnosPorEspecialidad", comando);
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

@@ -187,5 +187,5 @@ namespace TPINT_GRUPO_8_PR3
                 string.Join(", ", especialidades.ToArray()) +
                 " (" + cantidadMaxima + " turnos)";
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

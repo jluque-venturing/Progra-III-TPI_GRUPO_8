@@ -177,7 +177,7 @@ namespace Datos
                     return 0;
                 }
 
-                throw; /*Relanza el error y lo atrapa asp.net porque no hay una capa mas arriba*/
+                throw;
             }
         }
 
@@ -291,5 +291,5 @@ namespace Datos
 
             return ds.ObtenerTabla("Turnos", comando);
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

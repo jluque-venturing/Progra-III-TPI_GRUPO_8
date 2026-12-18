@@ -273,6 +273,5 @@ namespace TPINT_GRUPO_8_PR3
             gvPacientes.PageIndex = 0;
             CargarPacientes(txtBuscar.Text.Trim());
         }
-        //Daina es capaz de leer esto :3
     }
 }

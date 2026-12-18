@@ -10,15 +10,15 @@ namespace Datos
 {
     class AccesoDatos
     {
-        String rutaBDClinica = @"Data Source=localhost\sqlexpress;Initial Catalog=clinicaGrupo8;Integrated Security=True";  // Cadena de conexión
+        String rutaBDClinica = @"Data Source=localhost\sqlexpress;Initial Catalog=clinicaGrupo8;Integrated Security=True";
 
         public AccesoDatos()
         {
         }
 
-        private SqlConnection ObtenerConexion() // Devuelve una conexión SQL
+        private SqlConnection ObtenerConexion()
         {
-            SqlConnection cn = new SqlConnection(rutaBDClinica);  // Instancia una conexión hacia la db por la cadena de conexión
+            SqlConnection cn = new SqlConnection(rutaBDClinica);
             try
             {
                 cn.Open();
@@ -84,12 +84,12 @@ namespace Datos
             SqlConnection Conexion = ObtenerConexion();
             Comando.Connection = Conexion;
             SqlDataReader datos = Comando.ExecuteReader();
-            if (datos.Read()) { //Si da true es porque encontró una linea
+            if (datos.Read()) {
                 estado = true;
             }
             datos.Close();
             Conexion.Close();
             return estado;
         }
-    }//daina es capaz de leer esto :3
+    }
 }

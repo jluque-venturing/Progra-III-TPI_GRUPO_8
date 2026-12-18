@@ -99,5 +99,5 @@ namespace Negocio
         {
             return daoPaciente.filtrarPacientes(filtro, idProvincia, sexo);
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

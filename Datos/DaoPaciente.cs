@@ -226,5 +226,5 @@ namespace Datos
 
             return ds.ObtenerTabla("Pacientes", comando);
         }
-    }//Daina es capaz de leer esto :3
+    }
 }

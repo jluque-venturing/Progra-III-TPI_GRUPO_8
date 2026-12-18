@@ -182,16 +182,14 @@ namespace Datos
             string consulta = "SELECT MAX(IdMedicoHorario) AS Ultimo FROM MedicoHorarios";
             object ultimo = ds.ObtenerTabla("MedicoHorarios", consulta).Rows[0]["Ultimo"];
 
-            if (ultimo == DBNull.Value)/*revisa si la tabla estaba vacía*/
+            if (ultimo == DBNull.Value)
             {
-                return "HOR00001";/*entonces este es el primer horario*/
+                return "HOR00001";
             }
 
-            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));/*le quita el prefijo "hor"*/
+            int numeroUltimo = int.Parse(ultimo.ToString().Substring(3));
             int numeroSiguiente = numeroUltimo + 1;
-            return "HOR" + numeroSiguiente.ToString("D5");/*D5 significa que se formatea con 5 digitos, si el
-                                                           numero siguiente no rellena esos 5 campos los campos 
-                                                           de la izquierda se rellenan con ceros*/
+            return "HOR" + numeroSiguiente.ToString("D5");
         }
 
         private void ArmarParametrosHorarioAgregar(SqlCommand comando, string legajo, string dia, TimeSpan desde, TimeSpan hasta)
@@ -241,7 +239,7 @@ namespace Datos
                 string.IsNullOrWhiteSpace(m.getUsuario()) ? (object)DBNull.Value : m.getUsuario();
 
             comando.Parameters.Add("@Clave", SqlDbType.VarChar, 30).Value =
-                string.IsNullOrWhiteSpace(m.getClave()) ? (object)DBNull.Value : m.getClave();/*si la contraseña esta vacía o es null, guarda null, sino, la contraseña en si*/
+                string.IsNullOrWhiteSpace(m.getClave()) ? (object)DBNull.Value : m.getClave();
         }
 
         public int agregarMedico(Medico m)
@@ -341,4 +339,4 @@ namespace Datos
             return ds.EjecutarProcedimientoAlmacenado(comando, "spModificarUsuario");
         }
     }
-} //Daina es capaz de leer esto :3
+}

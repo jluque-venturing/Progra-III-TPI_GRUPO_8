@@ -25,6 +25,6 @@ namespace Negocio
         {
             return daoUsuario.GetEstadoMedico(usuario, contrasenia) == 2;/*el 2 significa que el medico está
                                                                           inactivo*/
-        }//Daina es capaz de leer esto :3
+        }
     }
 }
