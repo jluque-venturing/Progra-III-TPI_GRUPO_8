@@ -68,12 +68,8 @@ namespace Negocio
 
                 if (!estaOcupada && !yaPaso)
                 {
-                    string horaTexto = hora + ":00";
-                    if (hora < 10)
-                    {
-                        horaTexto = "0" + horaTexto;/*9:00 -> 09:00*/
-                    }
-                    horariosLibres.Add(horaTexto);
+                    TimeSpan horaLibre = new TimeSpan(hora, 0, 0);
+                    horariosLibres.Add(horaLibre.ToString(@"hh\:mm"));/*9 -> "09:00"*/
                 }
             }
 
