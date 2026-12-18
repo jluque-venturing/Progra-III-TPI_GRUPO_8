@@ -165,7 +165,7 @@
 
                 <td>
                     <asp:Button ID="btnBuscar" runat="server"
-                        Text="Buscar" ValidationGroup="BuscarPaciente" OnClick="btnBuscar_Click" />
+                        Text="Buscar" ValidationGroup="BuscarPaciente" OnClick="btnBuscarPaciente_Click" />
                 </td>
             </tr>
 
@@ -236,7 +236,7 @@
 
                 <td>
                     <asp:Button ID="btnFiltrar" runat="server"
-                        Text="Buscar" OnClick="btnFiltrar_Click" />
+                        Text="Buscar" OnClick="btnBuscar_Click" />
                 </td>
             </tr>
 

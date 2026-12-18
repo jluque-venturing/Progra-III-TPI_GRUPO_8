@@ -60,7 +60,7 @@ namespace TPINT_GRUPO_8_PR3
             gvTurnos.DataBind();
         }
 
-        protected void btnFiltrar_Click(object sender, EventArgs e)
+        protected void btnBuscar_Click(object sender, EventArgs e)
         {
             ddlFiltroEspecialidad.SelectedIndex = 0;
             txtFechaDesde.Text = "";
@@ -139,7 +139,7 @@ namespace TPINT_GRUPO_8_PR3
         }
 
         // Busca un paciente por su DNI y verifica que exista y esté activo.
-        protected void btnBuscar_Click(object sender, EventArgs e)
+        protected void btnBuscarPaciente_Click(object sender, EventArgs e)
         {
             lblPaciente.ForeColor = System.Drawing.Color.Red;
 
