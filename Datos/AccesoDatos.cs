@@ -84,8 +84,7 @@ namespace Datos
             SqlConnection Conexion = ObtenerConexion();
             Comando.Connection = Conexion;
             SqlDataReader datos = Comando.ExecuteReader();
-            if (datos.Read())
-            {
+            if (datos.Read()) { //Si da true es porque encontró una linea
                 estado = true;
             }
             datos.Close();

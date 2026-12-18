@@ -44,8 +44,7 @@ namespace TPINT_GRUPO_8_PR3
             {
                 gvPacientes.DataSource = negocio.getTabla();
             }
-            else
-            {
+            else {
                 gvPacientes.DataSource = negocio.filtrarPacientes(filtro, idProvincia, sexo);
             }
 
