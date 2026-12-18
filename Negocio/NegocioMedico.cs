@@ -219,6 +219,35 @@ namespace Negocio
             return daoMedico.getHorarios(legajo);
         }
 
+        public List<string> horariosDelMedico(string legajo)
+        {
+            List<TimeSpan> horas = new List<TimeSpan>();
+
+            foreach (DataRow fila in daoMedico.getHorarios(legajo).Rows)
+            {
+                TimeSpan hora = (TimeSpan)fila["HoraDesde"];
+                TimeSpan horaFin = (TimeSpan)fila["HoraHasta"];
+
+                while (hora < horaFin)
+                {
+                    if (!horas.Contains(hora))
+                    {
+                        horas.Add(hora);
+                    }
+                    hora = hora + TimeSpan.FromHours(1);
+                }
+            }
+
+            horas.Sort();
+
+            List<string> horarios = new List<string>();
+            foreach (TimeSpan hora in horas)
+            {
+                horarios.Add(hora.ToString(@"hh\:mm"));
+            }
+            return horarios;
+        }
+
         public enum ResultadoModificacion
         {
             Modificado,

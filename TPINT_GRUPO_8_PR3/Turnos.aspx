@@ -42,6 +42,7 @@
         </div>
         <br />
 
+        <asp:Panel ID="pnlTurno" runat="server" DefaultButton="btnAsignar">
         <table class="auto-style1">
 
             <tr>
@@ -90,7 +91,7 @@
 
                 <td class="auto-style3">
                     <asp:TextBox ID="txtFecha" runat="server"
-                        TextMode="Date" AutoPostBack="True" OnTextChanged="txtFecha_TextChanged">
+                        TextMode="Date">
                     </asp:TextBox>
                     <asp:RequiredFieldValidator ID="rfvFecha" runat="server" ControlToValidate="txtFecha"
                         ValidationGroup="AsignarTurno" ErrorMessage="Seleccione una fecha" ForeColor="Red" Display="Dynamic">
@@ -122,6 +123,7 @@
             </tr>
 
         </table>
+        </asp:Panel>
 
         <br />
 
@@ -137,6 +139,7 @@
             </tr>
         </table>
 
+        <asp:Panel ID="pnlPaciente" runat="server" DefaultButton="btnBuscar">
         <table class="auto-style1">
 
             <tr>
@@ -181,6 +184,7 @@
             </tr>
 
         </table>
+        </asp:Panel>
 
         <br />
 
@@ -214,6 +218,7 @@
             </tr>
         </table>
 
+        <asp:Panel ID="pnlFiltros" runat="server" DefaultButton="btnAplicarFiltro">
         <table class="auto-style1">
 
             <tr>
@@ -290,6 +295,7 @@
             </tr>
 
         </table>
+        </asp:Panel>
 
         <br />
 

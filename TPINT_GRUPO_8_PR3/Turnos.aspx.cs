@@ -116,15 +116,6 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void ddlMedico_SelectedIndexChanged(object sender, EventArgs e)
         {
-            LimpiarHorarios();
-
-            if (txtFecha.Text != "") {
-                CargarHorarios();
-            }
-        }
-
-        protected void txtFecha_TextChanged(object sender, EventArgs e)
-        {
             CargarHorarios();
         }
 
@@ -139,10 +130,9 @@ namespace TPINT_GRUPO_8_PR3
         {
             LimpiarHorarios();
 
-            if (!ValidarFecha()) return;
+            if (ddlMedico.SelectedValue == "0") return;
 
-
-            foreach (string hora in negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, DateTime.Parse(txtFecha.Text)))
+            foreach (string hora in negocioMedico.horariosDelMedico(ddlMedico.SelectedValue))
             {
                 ddlHorario.Items.Add(new ListItem(hora, hora));
             }
@@ -192,6 +182,13 @@ namespace TPINT_GRUPO_8_PR3
             if (!p.getActivo())
             {
                 lblMensaje.Text = "El paciente está dado de baja";
+                return;
+            }
+
+            DateTime fecha = DateTime.Parse(txtFecha.Text);
+            if (!negocioMedico.horariosDisponibles(ddlMedico.SelectedValue, fecha).Contains(ddlHorario.SelectedValue))
+            {
+                lblMensaje.Text = "El horario elegido no está disponible ese día (ocupado, ya pasó o fuera del horario del médico)";
                 return;
             }
 
