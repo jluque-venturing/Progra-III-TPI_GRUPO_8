@@ -48,39 +48,33 @@ namespace Negocio
                 return horariosLibres;
             }
 
-            TimeSpan horaInicio = (TimeSpan)horarioMedico.Rows[0]["HoraDesde"];
-            TimeSpan horaFin = (TimeSpan)horarioMedico.Rows[0]["HoraHasta"];
-            List<TimeSpan> horasOcupadas = obtenerHorasOcupadas(legajo, fecha);
-            TimeSpan unaHora = TimeSpan.FromHours(1);
+            int horaInicio = ((TimeSpan)horarioMedico.Rows[0]["HoraDesde"]).Hours;
+            int horaFin = ((TimeSpan)horarioMedico.Rows[0]["HoraHasta"]).Hours;
+            DataTable turnosDelDia = daoTurno.getHorasOcupadas(legajo, fecha);
 
             bool esHoy = fecha.Date == DateTime.Today;
             int horaActual = DateTime.Now.Hour;
 
-            TimeSpan hora = horaInicio;
-            while (hora < horaFin)
+            for (int hora = horaInicio; hora < horaFin; hora++)
             {
-                bool yaPaso = esHoy && hora.Hours <= horaActual;/*si es hoy, solo se ofrecen horas futuras*/
-                if (!yaPaso && !horasOcupadas.Contains(hora))
+                bool yaPaso = esHoy && hora <= horaActual;/*si es hoy, solo se ofrecen horas futuras*/
+
+                bool ocupada = false;
+                foreach (DataRow fila in turnosDelDia.Rows)
                 {
-                    horariosLibres.Add(hora.ToString(@"hh\:mm"));
+                    if (((TimeSpan)fila["Hora"]).Hours == hora)
+                    {
+                        ocupada = true;
+                    }
                 }
-                hora = hora + unaHora;
+
+                if (!yaPaso && !ocupada)
+                {
+                    horariosLibres.Add(hora.ToString("00") + ":00");
+                }
             }
 
             return horariosLibres;
-        }
-
-        private List<TimeSpan> obtenerHorasOcupadas(string legajo, DateTime fecha)
-        {
-            List<TimeSpan> horasOcupadas = new List<TimeSpan>();
-            DataTable turnosDelDia = daoTurno.getHorasOcupadas(legajo, fecha);
-
-            foreach (DataRow fila in turnosDelDia.Rows)
-            {
-                horasOcupadas.Add((TimeSpan)fila["Hora"]);
-            }
-
-            return horasOcupadas;
         }
 
         public bool horarioValido(TimeSpan desde, TimeSpan hasta)
