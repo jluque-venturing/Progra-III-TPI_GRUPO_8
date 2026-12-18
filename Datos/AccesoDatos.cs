@@ -10,15 +10,15 @@ namespace Datos
 {
     class AccesoDatos
     {
-        String rutaBDClinica = @"Data Source=localhost\sqlexpress;Initial Catalog=clinicaGrupo8;Integrated Security=True";
+        String rutaBDClinica = @"Data Source=localhost\sqlexpress;Initial Catalog=clinicaGrupo8;Integrated Security=True";  // Cadena de conexión
 
         public AccesoDatos()
         {
         }
 
-        private SqlConnection ObtenerConexion()
+        private SqlConnection ObtenerConexion() // Devuelve una conexión SQL
         {
-            SqlConnection cn = new SqlConnection(rutaBDClinica);
+            SqlConnection cn = new SqlConnection(rutaBDClinica);  // Instancia una conexión hacia la db por la cadena de conexión
             try
             {
                 cn.Open();
