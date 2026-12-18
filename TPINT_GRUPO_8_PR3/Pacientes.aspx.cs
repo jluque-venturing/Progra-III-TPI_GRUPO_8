@@ -211,6 +211,8 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
+            ddlFiltroProvincia.SelectedIndex = 0;
+            ddlFiltroSexo.SelectedIndex = 0;
             gvPacientes.PageIndex = 0;
             CargarPacientes(txtBuscar.Text.Trim());
         }

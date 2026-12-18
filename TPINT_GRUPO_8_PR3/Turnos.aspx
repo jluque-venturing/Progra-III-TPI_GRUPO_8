@@ -236,7 +236,7 @@
 
                 <td>
                     <asp:Button ID="btnFiltrar" runat="server"
-                        Text="Buscar" ValidationGroup="FiltrarTurnos" OnClick="btnFiltrar_Click" />
+                        Text="Buscar" OnClick="btnFiltrar_Click" />
                 </td>
             </tr>
 

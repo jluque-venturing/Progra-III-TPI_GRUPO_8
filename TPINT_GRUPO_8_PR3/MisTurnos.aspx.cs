@@ -40,6 +40,9 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
+            txtFechaDesde.Text = "";
+            txtFechaHasta.Text = "";
+            ddlAsistencia.SelectedIndex = 0;
             gvMisTurnos.PageIndex = 0;
             gvMisTurnos.EditIndex = -1;
             CargarTurnos();
@@ -52,6 +55,7 @@ namespace TPINT_GRUPO_8_PR3
             }
 
             gvMisTurnos.PageIndex = 0;
+            gvMisTurnos.EditIndex = -1;
             CargarTurnos();
         }
 

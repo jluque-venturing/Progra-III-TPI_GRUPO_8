@@ -62,9 +62,9 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnFiltrar_Click(object sender, EventArgs e)
         {
-            if (!Page.IsValid)
-                return;
-
+            ddlFiltroEspecialidad.SelectedIndex = 0;
+            txtFechaDesde.Text = "";
+            txtFechaHasta.Text = "";
             gvTurnos.PageIndex = 0;
             cargarGvTurnosFiltrados();
         }

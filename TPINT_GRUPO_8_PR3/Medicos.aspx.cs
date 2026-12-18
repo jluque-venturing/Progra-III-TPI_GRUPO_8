@@ -105,6 +105,7 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
+            ddlFiltrarEspecialidad.SelectedIndex = 0;
             gvMedicos.PageIndex = 0;
             gvMedicos.SelectedIndex = -1;
             MostrarMedicosFiltrados(txtBuscar.Text.Trim());
