@@ -69,7 +69,7 @@ namespace TPINT_GRUPO_8_PR3
             cargarGvTurnosFiltrados();
         }
 
-        protected void btnAplicarFiltro_Click(object sender, EventArgs e)
+        protected void btnFiltro_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid)
                 return;
