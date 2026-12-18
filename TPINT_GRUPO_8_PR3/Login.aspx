@@ -33,7 +33,7 @@
             </tr>
             <tr>
                 <td colspan="2">
-                    <asp:Label ID="lblMensaje" runat="server" Text="&nbsp;"></asp:Label>
+                    <asp:Label ID="lblMensaje" runat="server" Text="&nbsp;" ForeColor="Red"></asp:Label>
                 </td>
             </tr>
         </table>
