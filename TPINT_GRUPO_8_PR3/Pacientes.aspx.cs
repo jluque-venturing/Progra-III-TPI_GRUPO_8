@@ -86,7 +86,7 @@ namespace TPINT_GRUPO_8_PR3
         {
             GridViewRow fila = gvPacientes.SelectedRow;
 
-            txtDni.Text = ((Label)fila.FindControl("lblDni")).Text;
+            txtDni.Text = ((Label)fila.FindControl("lblDni")).Text.Trim();
             txtNombre.Text = ((Label)fila.FindControl("lblNombre")).Text;
             txtApellido.Text = ((Label)fila.FindControl("lblApellido")).Text;
             txtNacionalidad.Text = ((Label)fila.FindControl("lblNacionalidad")).Text;
