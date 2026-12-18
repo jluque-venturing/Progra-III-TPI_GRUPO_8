@@ -334,7 +334,7 @@ namespace Datos
             comando.Parameters.Add("@Clave", SqlDbType.VarChar, 30).Value = clave;
         }
 
-        public int modificarUsuario (string legajo, string usuario, string clave)
+        public int modificarUsuario(string legajo, string usuario, string clave)
         {
             SqlCommand comando = new SqlCommand();
             ArmarParametrosUsuarioModificar(comando, legajo, usuario, clave);

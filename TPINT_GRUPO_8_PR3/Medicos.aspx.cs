@@ -126,8 +126,7 @@ namespace TPINT_GRUPO_8_PR3
 
         protected void btnGuardar_Click(object sender, EventArgs e)
         {
-            if (!Page.IsValid)
-            {
+            if (!Page.IsValid) {
                 return;
             }
 

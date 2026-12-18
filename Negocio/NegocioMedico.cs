@@ -43,34 +43,37 @@ namespace Negocio
             List<string> horariosLibres = new List<string>();
 
             DataTable horarioMedico = daoMedico.getHorarioMedicoDelDia(legajo, nombreDelDia(fecha));
-            if (horarioMedico.Rows.Count == 0)
+            if (horarioMedico.Rows.Count == 0)/*el médico no atiende ese día*/
             {
                 return horariosLibres;
             }
 
-            int horaInicio = ((TimeSpan)horarioMedico.Rows[0]["HoraDesde"]).Hours;
-            int horaFin = ((TimeSpan)horarioMedico.Rows[0]["HoraHasta"]).Hours;
+            TimeSpan desde = (TimeSpan)horarioMedico.Rows[0]["HoraDesde"];
+            TimeSpan hasta = (TimeSpan)horarioMedico.Rows[0]["HoraHasta"];
+
+            List<int> horasOcupadas = new List<int>();
             DataTable turnosDelDia = daoTurno.getHorasOcupadas(legajo, fecha);
-
-            bool esHoy = fecha.Date == DateTime.Today;
-            int horaActual = DateTime.Now.Hour;
-
-            for (int hora = horaInicio; hora < horaFin; hora++)
+            foreach (DataRow fila in turnosDelDia.Rows)
             {
-                bool yaPaso = esHoy && hora <= horaActual;/*si es hoy, solo se ofrecen horas futuras*/
+                TimeSpan horaOcupada = (TimeSpan)fila["Hora"];
+                horasOcupadas.Add(horaOcupada.Hours);
+            }
 
-                bool ocupada = false;
-                foreach (DataRow fila in turnosDelDia.Rows)
+            bool esHoy = fecha.Date == DateTime.Now.Date;
+
+            for (int hora = desde.Hours; hora < hasta.Hours; hora++)
+            {
+                bool estaOcupada = horasOcupadas.Contains(hora);
+                bool yaPaso = esHoy && hora <= DateTime.Now.Hour;/*si es hoy, solo se ofrecen horas futuras*/
+
+                if (!estaOcupada && !yaPaso)
                 {
-                    if (((TimeSpan)fila["Hora"]).Hours == hora)
+                    string horaTexto = hora + ":00";
+                    if (hora < 10)
                     {
-                        ocupada = true;
+                        horaTexto = "0" + horaTexto;/*9:00 -> 09:00*/
                     }
-                }
-
-                if (!yaPaso && !ocupada)
-                {
-                    horariosLibres.Add(hora.ToString("00") + ":00");
+                    horariosLibres.Add(horaTexto);
                 }
             }
 
